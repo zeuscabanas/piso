@@ -3,7 +3,7 @@ import { api } from '../lib/api.js';
 
 // Crear un piso o unirse a uno con su código. El enlace de invitación
 // (?c=CODIGO) deja el código ya puesto.
-export function Onboarding({ onDone, canCancel, onCancel }) {
+export function Onboarding({ onDone, canCancel, onCancel, google }) {
   const invited = new URLSearchParams(location.search).get('c') ?? '';
   const [mode, setMode] = useState(invited ? 'join' : null);
   const [busy, setBusy] = useState(false);
@@ -61,10 +61,24 @@ export function Onboarding({ onDone, canCancel, onCancel }) {
           <button className="btn big" onClick={() => setMode('create')}>
             Crear un piso nuevo
           </button>
-          {canCancel && (
+          {canCancel ? (
             <button className="btn ghost" onClick={onCancel}>
               Cancelar
             </button>
+          ) : (
+            google.account.enabled && !google.account.email && (
+              <button className="btn ghost" onClick={google.signIn}>
+                Ya tengo cuenta: entrar con Google
+              </button>
+            )
+          )}
+          {!canCancel && google.account.email && (
+            <p className="muted small" style={{ textAlign: 'center' }}>
+              Has entrado como {google.account.email}.{' '}
+              <button className="link" onClick={google.signOut}>
+                Salir
+              </button>
+            </p>
           )}
         </div>
       )}

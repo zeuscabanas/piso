@@ -6,7 +6,7 @@ import { Avatar } from './Avatar.jsx';
 const APK_URL = 'https://github.com/zeuscabanas/piso/releases/latest/download/piso.apk';
 const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
 
-export function Settings({ data, me, byId, act, householdId, memberships, onSwitch, onAdd, onLeft }) {
+export function Settings({ data, me, byId, act, householdId, memberships, google, onSwitch, onAdd, onLeft }) {
   const [copied, setCopied] = useState(false);
   const code = data.household.join_code;
   const link = `${location.origin}${location.pathname}?c=${code}`;
@@ -77,6 +77,40 @@ export function Settings({ data, me, byId, act, householdId, memberships, onSwit
           ))}
         </ul>
       </div>
+
+      {(google.account.enabled || google.account.email) && (
+      <div className="card">
+        <div className="section-head">
+          <h2>Tu cuenta</h2>
+        </div>
+        {google.account.email ? (
+          <>
+            <p className="small">
+              Tus pisos están guardados en <strong>{google.account.email}</strong>. En otro móvil, entra con Google y
+              aparecerán.
+            </p>
+            <button
+              className="btn ghost small"
+              onClick={() => {
+                if (confirm('Este dispositivo saldrá de tu cuenta. Tus pisos siguen en ella.')) google.signOut();
+              }}
+            >
+              Cerrar sesión
+            </button>
+          </>
+        ) : (
+          <>
+            <p className="muted small">
+              Ahora tus pisos solo viven en este dispositivo. Guárdalos con Google para recuperarlos si cambias de
+              móvil o quieres entrar desde otro.
+            </p>
+            <button className="btn" onClick={google.link}>
+              Guardar con Google
+            </button>
+          </>
+        )}
+      </div>
+      )}
 
       <VersionCard />
 

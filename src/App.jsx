@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { api, isConfigured, isDemo } from './lib/api.js';
+import { api, authErrorText, isConfigured, isDemo } from './lib/api.js';
 import { Onboarding } from './components/Onboarding.jsx';
 import { House } from './components/House.jsx';
 import { UpdateBanner } from './components/Updates.jsx';
@@ -20,11 +20,16 @@ export default function App() {
   const [current, setCurrent] = useState(() => localStorage.getItem(CURRENT));
   const [error, setError] = useState(null);
   const [adding, setAdding] = useState(false);
+  const [account, setAccount] = useState({ email: null });
+  const [notice, setNotice] = useState(null);
 
   const reload = useCallback(async () => {
     try {
       await api.init();
       const list = await api.myHouseholds();
+      const acc = await api.account();
+      setAccount(acc);
+      if (acc.authError) setNotice({ code: acc.authError, text: authErrorText(acc.authError) });
       setMemberships(list);
       localStorage.setItem(MEMBERSHIPS, JSON.stringify(list));
       setError(null);
@@ -42,6 +47,36 @@ export default function App() {
   useEffect(() => {
     if (isConfigured) reload();
   }, [reload]);
+
+  // App Android: Google devuelve al usuario a la app con un enlace
+  useEffect(() => {
+    if (!isConfigured || !window.Capacitor?.isNativePlatform?.()) return;
+    let handle;
+    import('@capacitor/app').then(({ App: Native }) => {
+      handle = Native.addListener('appUrlOpen', async ({ url }) => {
+        try {
+          if (await api.finishNativeSignIn(url)) await reload();
+        } catch (e) {
+          setNotice({ text: e.message });
+        }
+      });
+    });
+    return () => handle?.then?.((h) => h.remove());
+  }, [reload]);
+
+  const google = {
+    account,
+    link: () => api.linkGoogle().catch((e) => setNotice({ text: e.message })),
+    signIn: () => api.signInGoogle().catch((e) => setNotice({ text: e.message })),
+    signOut: async () => {
+      await api.signOut();
+      localStorage.removeItem(MEMBERSHIPS);
+      localStorage.removeItem(CURRENT);
+      setMemberships(null);
+      setCurrent(null);
+      await reload();
+    },
+  };
 
   const select = (h) => {
     localStorage.setItem(CURRENT, h);
@@ -83,6 +118,7 @@ export default function App() {
     if (!mine || adding) {
       body = (
         <Onboarding
+          google={google}
           canCancel={Boolean(mine)}
           onCancel={() => setAdding(false)}
           onDone={async (h) => {
@@ -98,6 +134,7 @@ export default function App() {
           householdId={mine.household_id}
           me={mine.member_id}
           memberships={memberships}
+          google={google}
           onSwitch={select}
           onAdd={() => setAdding(true)}
           onLeft={async () => {
@@ -115,6 +152,25 @@ export default function App() {
     <>
       {isDemo && <div className="demo-flag">Modo demo · nada se guarda</div>}
       <UpdateBanner />
+      {notice && (
+        <div className="notice" role="alert">
+          <span>{notice.text}</span>
+          {notice.code === 'identity_already_exists' && (
+            <button
+              className="btn small primary"
+              onClick={() => {
+                setNotice(null);
+                google.signIn();
+              }}
+            >
+              Entrar con esa cuenta
+            </button>
+          )}
+          <button className="icon-btn" onClick={() => setNotice(null)} aria-label="Cerrar aviso">
+            ×
+          </button>
+        </div>
+      )}
       {body}
     </>
   );

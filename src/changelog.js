@@ -3,6 +3,14 @@
 // una entrada. La app enseña estas notas a todos tras actualizarse.
 export const CHANGELOG = [
   {
+    version: '1.1.0',
+    date: '2026-11-30',
+    changes: [
+      'Guarda tus pisos con Google (pestaña Piso → Tu cuenta) para recuperarlos en otro móvil.',
+      'En un móvil nuevo: "Ya tengo cuenta: entrar con Google".',
+    ],
+  },
+  {
     version: '1.0.1',
     date: '2026-11-30',
     changes: ['Pantalla de inicio más limpia: menos color y solo lo que importa hoy.'],

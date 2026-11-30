@@ -51,6 +51,17 @@ VITE_SUPABASE_ANON_KEY=...
 
 En Supabase hay que tener activado **Authentication → Sign In / Providers → Allow anonymous sign-ins**.
 
+### Entrar con Google (opcional)
+
+Sirve para llevarte tus pisos a otro dispositivo. Los botones aparecen solos cuando está configurado:
+
+1. Google Cloud Console → APIs y servicios → Credenciales → crear **ID de cliente de OAuth** (aplicación web) con
+   URI de redirección `https://<proyecto>.supabase.co/auth/v1/callback`.
+2. Supabase → Authentication → Sign In / Providers → **Google**: activar y pegar el ID de cliente y el secreto.
+3. Supabase → Sign In / Providers → activar **Allow manual linking**.
+4. Supabase → Authentication → URL Configuration: Site URL `https://zeuscabanas.github.io/piso/` y, en Redirect
+   URLs, `https://zeuscabanas.github.io/piso/` y `es.zeuscabanas.piso://auth` (vuelta a la app Android).
+
 ## Publicar una versión nueva
 
 1. Sube `version` en `package.json`.

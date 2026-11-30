@@ -15,6 +15,10 @@ const ERRORS = {
   bad_member: 'Esa persona no está en el piso.',
   name_required: 'Escribe tu nombre.',
   household_full: 'El piso está lleno.',
+  identity_already_exists: 'Esa cuenta de Google ya está en uso en Piso.',
+  manual_linking_disabled: 'Falta activar la vinculación de cuentas en Supabase.',
+  provider_disabled: 'El acceso con Google aún no está configurado.',
+  'provider is not enabled': 'El acceso con Google aún no está configurado.',
   too_many_households: 'Este dispositivo ya está en demasiados pisos.',
   shares_mismatch: 'El reparto no suma el total.',
   bad_shares: 'El reparto no es válido.',
@@ -24,30 +28,111 @@ const ERRORS = {
   not_found: 'Ese gasto ya no existe.',
 };
 
+export function authErrorText(code) {
+  return ERRORS[code] ?? 'No se ha podido entrar con Google.';
+}
+
 function fail(error) {
-  const msg = error?.message ?? String(error);
+  const msg = `${error?.code ?? ''} ${error?.message ?? String(error)}`.trim();
   const key = Object.keys(ERRORS).find((k) => msg.includes(k));
   if (key) throw new Error(ERRORS[key]);
   if (/failed to fetch|network|load failed/i.test(msg)) throw new Error('Sin conexión. Inténtalo de nuevo.');
   if (msg.includes('members_name_uq')) throw new Error('Ya hay alguien con ese nombre.');
   if (msg.includes('violates foreign key')) throw new Error('No se puede: hay gastos que dependen de esto.');
-  throw new Error(msg);
+  throw new Error(error?.message ?? msg);
 }
+
+const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
+// Dentro de la app Android, Google no deja iniciar sesión en la propia ventana:
+// se abre el navegador del móvil y vuelve a la app por este enlace.
+const NATIVE_REDIRECT = 'es.zeuscabanas.piso://auth';
+const CLAIMS = 'piso-claims';
 
 function createSupabaseApi() {
   const sb = createClient(URL_, KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'piso-auth' },
+    auth: { persistSession: true, autoRefreshToken: true, storageKey: 'piso-auth', flowType: 'pkce' },
   });
   const ok = ({ data, error }) => (error ? fail(error) : data);
   const rpc = async (fn, args) => ok(await sb.rpc(fn, args));
 
+  // Si la vuelta de Google trae un error, viene en la URL
+  const params = new URLSearchParams(location.search + '&' + location.hash.slice(1));
+  let authError = params.get('error_code') || params.get('error');
+  if (authError) history.replaceState(null, '', location.pathname);
+
+  const oauth = () => ({
+    redirectTo: isNative ? NATIVE_REDIRECT : location.origin + location.pathname,
+    skipBrowserRedirect: isNative,
+  });
+  const openIfNative = (res) => {
+    if (res.error) fail(res.error);
+    if (isNative && res.data?.url) window.open(res.data.url, '_blank');
+  };
+
+  // Antes de cambiar de usuario se apunta en qué pisos está este dispositivo,
+  // para volver a entrar en ellos con la cuenta de Google.
+  const rememberClaims = async () => {
+    const [devices, houses] = await Promise.all([
+      sb.from('member_devices').select('household_id, member_id'),
+      sb.from('households').select('id, join_code'),
+    ]);
+    const codes = Object.fromEntries((houses.data ?? []).map((h) => [h.id, h.join_code]));
+    const claims = (devices.data ?? []).map((d) => ({ code: codes[d.household_id], member_id: d.member_id }));
+    localStorage.setItem(CLAIMS, JSON.stringify(claims.filter((c) => c.code)));
+  };
+  const applyClaims = async (user) => {
+    const raw = localStorage.getItem(CLAIMS);
+    if (!raw || user.is_anonymous) return;
+    localStorage.removeItem(CLAIMS);
+    for (const c of JSON.parse(raw)) {
+      await sb.rpc('join_household', { p_code: c.code, p_member_id: c.member_id, p_name: null });
+    }
+  };
+
   return {
     async init() {
       const { data } = await sb.auth.getSession();
-      if (data.session) return data.session.user.id;
+      if (data.session) {
+        await applyClaims(data.session.user);
+        return data.session.user.id;
+      }
       const res = await sb.auth.signInAnonymously();
       if (res.error) fail(res.error);
       return res.data.user.id;
+    },
+
+    // { email | null, authError | null }. email = cuenta de Google vinculada.
+    async account() {
+      const { data } = await sb.auth.getUser();
+      const u = data?.user;
+      const err = authError;
+      authError = null;
+      // Los botones de Google solo se enseñan si el proyecto lo tiene configurado
+      let enabled = false;
+      try {
+        const res = await fetch(`${URL_}/auth/v1/settings`, { headers: { apikey: KEY } });
+        enabled = Boolean((await res.json()).external?.google);
+      } catch {}
+      return { email: u && !u.is_anonymous ? (u.email ?? 'Google') : null, authError: err, enabled };
+    },
+    // Añade Google a la sesión actual: mismos pisos, ahora recuperables.
+    async linkGoogle() {
+      openIfNative(await sb.auth.linkIdentity({ provider: 'google', options: oauth() }));
+    },
+    // Entra con una cuenta de Google que ya existe (móvil nuevo).
+    async signInGoogle() {
+      await rememberClaims().catch(() => {});
+      openIfNative(await sb.auth.signInWithOAuth({ provider: 'google', options: oauth() }));
+    },
+    // Vuelta desde el navegador en la app Android
+    async finishNativeSignIn(url) {
+      const code = new URL(url).searchParams.get('code');
+      if (!code) return false;
+      ok(await sb.auth.exchangeCodeForSession(code));
+      return true;
+    },
+    async signOut() {
+      await sb.auth.signOut();
     },
 
     async myHouseholds() {

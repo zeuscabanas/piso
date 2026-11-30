@@ -17,7 +17,7 @@ const TABS = [
   { id: 'piso', label: 'Piso', icon: 'M3 11 12 4l9 7v9h-6v-6H9v6H3z' },
 ];
 
-export function House({ householdId, me, memberships, onSwitch, onAdd, onLeft }) {
+export function House({ householdId, me, memberships, google, onSwitch, onAdd, onLeft }) {
   const [tab, setTab] = useState(() => sessionStorage.getItem('piso-tab') ?? 'inicio');
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
@@ -90,7 +90,7 @@ export function House({ householdId, me, memberships, onSwitch, onAdd, onLeft })
         {tab === 'calendario' && <Calendar {...ctx} />}
         {tab === 'actividad' && <Activity {...ctx} seen={seen} />}
         {tab === 'piso' && (
-          <Settings {...ctx} memberships={memberships} onSwitch={onSwitch} onAdd={onAdd} onLeft={onLeft} />
+          <Settings {...ctx} memberships={memberships} google={google} onSwitch={onSwitch} onAdd={onAdd} onLeft={onLeft} />
         )}
       </main>
 

@@ -68,6 +68,11 @@ export function createDemoApi() {
 
   return {
     init: async () => 'demo-user',
+    account: async () => ({ email: null, authError: null, enabled: true }),
+    linkGoogle: async () => { throw new Error('En el modo demo no hay cuentas.'); },
+    signInGoogle: async () => { throw new Error('En el modo demo no hay cuentas.'); },
+    finishNativeSignIn: async () => false,
+    signOut: async () => {},
     myHouseholds: async () => [{ household_id: h, member_id: cesar }],
     createHousehold: async () => ({ household_id: h, member_id: cesar, join_code: db.household.join_code }),
     preview: async () => ({ household_id: h, name: db.household.name, members: db.members }),
