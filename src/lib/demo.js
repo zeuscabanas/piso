@@ -78,6 +78,7 @@ export function createDemoApi() {
     preview: async () => ({ household_id: h, name: db.household.name, members: db.members }),
     join: async () => ({ household_id: h, member_id: cesar }),
     leave: async () => {},
+    rotateCode: async () => { db.household.join_code = 'NUEV2345'; changed(); },
     renameHousehold: async (_h, name) => { db.household.name = name; changed(); },
     setMemberActive: async (id, active) => {
       db.members.find((m) => m.id === id).active = active;

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write # solo para colgar el APK en Releases
 
 jobs:
   apk:
@@ -33,6 +33,9 @@ jobs:
           # Enlace es.zeuscabanas.piso://auth para volver a la app tras entrar con Google
           sed -i '0,/<\/activity>/s||    <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="es.zeuscabanas.piso" android:host="auth" />\n            </intent-filter>\n        </activity>|' android/app/src/main/AndroidManifest.xml
           grep -c 'android:scheme="es.zeuscabanas.piso"' android/app/src/main/AndroidManifest.xml
+          # La sesión no se copia a copias de seguridad del móvil ni se permite tráfico sin cifrar
+          sed -i 's/android:allowBackup="true"/android:allowBackup="false" android:usesCleartextTraffic="false"/' android/app/src/main/AndroidManifest.xml
+          grep -c 'android:allowBackup="false"' android/app/src/main/AndroidManifest.xml
           CODE=$(node -p "require('./package.json').apk.code")
           NAME=$(node -p "require('./package.json').version")
           sed -i "s/versionCode 1$/versionCode $CODE/; s/versionName \"1.0\"/versionName \"$NAME\"/" android/app/build.gradle

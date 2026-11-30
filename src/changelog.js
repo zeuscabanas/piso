@@ -3,6 +3,16 @@
 // una entrada. La app enseña estas notas a todos tras actualizarse.
 export const CHANGELOG = [
   {
+    version: '1.2.0',
+    date: '2026-11-30',
+    changes: [
+      'Seguridad: se puede cambiar el código del piso (pestaña Piso) para que el anterior deje de servir.',
+      'Al marcar que alguien se ha ido, sus dispositivos pierden el acceso.',
+      'Quien guarda su cuenta con Google ya no puede ser suplantado con solo el código.',
+      'La actividad avisa cuando alguien entra desde un dispositivo nuevo.',
+    ],
+  },
+  {
     version: '1.1.1',
     date: '2026-11-30',
     changes: ['Letra más sencilla y limpia en toda la app.'],

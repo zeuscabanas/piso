@@ -32,7 +32,15 @@ Cada dispositivo abre una sesión anónima de Supabase y se une a un piso con su
 los que tu dispositivo pertenece. Los gastos se guardan con `save_expense`, que comprueba
 que el reparto suma el total. La clave `anon` de Supabase es pública por diseño.
 
-Quien tenga el código del piso puede entrar: trátalo como la llave del grupo.
+Quien tenga el código del piso puede entrar: trátalo como la llave del grupo. Si se filtra o
+alguien se va, cámbialo en la pestaña Piso (el anterior deja de servir) y marca a esa persona
+como "Se ha ido" (sus dispositivos pierden el acceso).
+
+Otras medidas: el servidor decide quién hizo cada cosa (no se puede apuntar algo a nombre de
+otro), quien guarda su cuenta con Google no puede ser suplantado con el código, la actividad
+registra cada dispositivo nuevo y no se puede borrar, los permisos de tabla son los mínimos
+(`0004_hardening.sql`), la web lleva Content-Security-Policy y el APK no entra en copias de
+seguridad del móvil.
 
 ## Desarrollo
 

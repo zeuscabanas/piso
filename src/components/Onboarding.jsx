@@ -146,8 +146,15 @@ export function Onboarding({ onDone, canCancel, onCancel, google }) {
             Vas a entrar en <strong>{preview.name}</strong>. ¿Quién eres?
           </p>
           {preview.members.map((m) => (
-            <button key={m.id} className="btn big" disabled={busy} onClick={() => joinAs(m.id, null)}>
+            <button
+              key={m.id}
+              className="btn big"
+              disabled={busy || m.protected}
+              title={m.protected ? 'Cuenta guardada con Google' : undefined}
+              onClick={() => joinAs(m.id, null)}
+            >
               Soy {m.name}
+              {m.protected && ' · entra con Google'}
             </button>
           ))}
           <form

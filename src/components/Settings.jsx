@@ -21,6 +21,11 @@ export function Settings({ data, me, byId, act, householdId, memberships, google
     } catch {}
   };
 
+  const rotate = () => {
+    if (!confirm('Se creará un código nuevo y el actual dejará de servir. Quien ya está dentro no se ve afectado.')) return;
+    act(() => api.rotateCode(householdId));
+  };
+
   const rename = () => {
     const name = prompt('Nombre del piso', data.household.name)?.trim();
     if (name && name !== data.household.name) act(() => api.renameHousehold(householdId, name));
@@ -47,6 +52,9 @@ export function Settings({ data, me, byId, act, householdId, memberships, google
         <button className="btn primary" onClick={invite}>
           {copied ? 'Copiado' : 'Invitar a alguien'}
         </button>
+        <button className="btn ghost small" onClick={rotate}>
+          Cambiar el código
+        </button>
       </div>
 
       <div className="card">
@@ -66,7 +74,7 @@ export function Settings({ data, me, byId, act, householdId, memberships, google
                 <button
                   className="btn ghost small"
                   onClick={() => {
-                    if (m.active && !confirm(`¿Marcar que ${m.name} ya no vive en el piso? Sus gastos se conservan.`)) return;
+                    if (m.active && !confirm(`¿Marcar que ${m.name} ya no vive en el piso? Sus dispositivos perderán el acceso y sus gastos se conservan. Después conviene cambiar el código del piso.`)) return;
                     act(() => api.setMemberActive(m.id, !m.active));
                   }}
                 >

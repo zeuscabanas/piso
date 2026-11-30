@@ -29,6 +29,10 @@ export function describe(a, byId, me) {
       return `${who} ${v('has quitado', 'ha quitado')} del calendario: ${d.title}`;
     case 'task_done':
       return `${who} ${v('has hecho', 'ha hecho')}: ${d.title}`;
+    case 'device_joined':
+      return `${d.name} ha entrado desde un dispositivo nuevo`;
+    case 'code_rotated':
+      return `${who} ${v('has cambiado', 'ha cambiado')} el código del piso`;
     case 'member_joined':
       return `${d.name} ha entrado en el piso`;
     case 'member_left':

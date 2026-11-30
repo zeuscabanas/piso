@@ -15,6 +15,7 @@ const ERRORS = {
   bad_member: 'Esa persona no está en el piso.',
   name_required: 'Escribe tu nombre.',
   household_full: 'El piso está lleno.',
+  member_protected: 'Esa persona tiene su cuenta guardada con Google: solo puede entrar con su Google.',
   identity_already_exists: 'Esa cuenta de Google ya está en uso en Piso.',
   manual_linking_disabled: 'Falta activar la vinculación de cuentas en Supabase.',
   provider_disabled: 'El acceso con Google aún no está configurado.',
@@ -144,6 +145,7 @@ function createSupabaseApi() {
     join: (code, memberId, name) =>
       rpc('join_household', { p_code: code, p_member_id: memberId ?? null, p_name: name ?? null }),
     leave: (h) => rpc('leave_household', { p_household: h }),
+    rotateCode: (h) => rpc('rotate_join_code', { p_household: h }),
     renameHousehold: (h, name) => rpc('rename_household', { p_household: h, p_name: name }),
     setMemberActive: (id, active) => rpc('set_member_active', { p_member: id, p_active: active }),
 
