@@ -20,6 +20,8 @@ export function createDemoApi() {
     items: [],
     expenses: [],
     activity: [],
+    events: [],
+    done: [],
   };
   const listeners = new Set();
   const changed = () => listeners.forEach((cb) => setTimeout(cb, 0));
@@ -48,6 +50,18 @@ export function createDemoApi() {
   seedItem('Papel de cocina', luis);
   seedItem('Huevos', cesar, 'docena');
   seedItem('Lavavajillas', ana, null, true);
+
+  const seedEvent = (e, who) =>
+    db.events.push({
+      id: uid(), household_id: h, notes: null, start_time: null, freq: 'none', every: 1, until: null, rotate: false,
+      ...e, assignees: who.map((member_id, position) => ({ member_id, position })),
+    });
+  seedEvent({ kind: 'task', title: 'Sacar la basura', starts_on: today(9), freq: 'daily', every: 2, rotate: true }, ids);
+  seedEvent({ kind: 'task', title: 'Limpiar el baño', starts_on: today(5), freq: 'weekly', rotate: true }, ids);
+  seedEvent({ kind: 'event', title: 'Viene el casero', starts_on: today(-2), start_time: '18:30' }, []);
+  seedEvent({ kind: 'event', title: 'Pagar el alquiler', starts_on: today(20), freq: 'monthly' }, [cesar]);
+  seedEvent({ kind: 'event', title: 'Cena de piso', starts_on: today(-5), start_time: '21:00' }, [cesar, ana]);
+  db.done.push({ event_id: db.events[0].id, occurs_on: today(1), done_by: ana });
 
   const sortExpenses = () =>
     db.expenses.sort((a, b) => b.spent_on.localeCompare(a.spent_on) || b.created_at.localeCompare(a.created_at));
@@ -99,6 +113,27 @@ export function createDemoApi() {
       const e = db.expenses.find((x) => x.id === id);
       db.expenses = db.expenses.filter((x) => x.id !== id);
       log(cesar, 'expense_deleted', { title: e.title, amount_cents: e.amount_cents });
+      changed();
+    },
+    saveEvent: async (e) => {
+      const row = { ...e, assignees: e.assignees.map((member_id, position) => ({ member_id, position })) };
+      if (e.id) Object.assign(db.events.find((x) => x.id === e.id), row);
+      else db.events.push({ ...row, id: uid() });
+      log(cesar, e.id ? 'event_updated' : 'event_added', { title: e.title, kind: e.kind });
+      changed();
+    },
+    deleteEvent: async (id) => {
+      const e = db.events.find((x) => x.id === id);
+      db.events = db.events.filter((x) => x.id !== id);
+      log(cesar, 'event_deleted', { title: e.title, kind: e.kind });
+      changed();
+    },
+    setTaskDone: async (_h, eventId, date, done, me) => {
+      db.done = db.done.filter((d) => !(d.event_id === eventId && d.occurs_on === date));
+      if (done) {
+        db.done.push({ event_id: eventId, occurs_on: date, done_by: me });
+        log(me, 'task_done', { title: db.events.find((x) => x.id === eventId).title });
+      }
       changed();
     },
     subscribe: (_h, cb) => {

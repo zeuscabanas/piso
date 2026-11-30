@@ -63,7 +63,8 @@ function createSupabaseApi() {
     setMemberActive: (id, active) => rpc('set_member_active', { p_member: id, p_active: active }),
 
     async load(h) {
-      const [household, members, items, expenses, activity] = await Promise.all([
+      const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
+      const [household, members, items, expenses, activity, events, done] = await Promise.all([
         sb.from('households').select('*').eq('id', h).maybeSingle(),
         sb.from('members').select('*').eq('household_id', h).order('created_at'),
         sb.from('shopping_items').select('*').eq('household_id', h).order('created_at'),
@@ -74,6 +75,8 @@ function createSupabaseApi() {
           .order('spent_on', { ascending: false })
           .order('created_at', { ascending: false }),
         sb.from('activity').select('*').eq('household_id', h).order('id', { ascending: false }).limit(80),
+        sb.from('events').select('*, assignees:event_assignees(member_id, position)').eq('household_id', h),
+        sb.from('event_done').select('event_id, occurs_on, done_by').eq('household_id', h).gte('occurs_on', since),
       ]);
       return {
         household: ok(household),
@@ -81,6 +84,8 @@ function createSupabaseApi() {
         items: ok(items),
         expenses: ok(expenses),
         activity: ok(activity),
+        events: ok(events),
+        done: ok(done),
       };
     },
 
@@ -123,9 +128,39 @@ function createSupabaseApi() {
       ok(await sb.from('expenses').delete().eq('id', id));
     },
 
+    saveEvent: (e) =>
+      rpc('save_event', {
+        p_household: e.household_id,
+        p_id: e.id ?? null,
+        p_kind: e.kind,
+        p_title: e.title,
+        p_notes: e.notes ?? '',
+        p_starts_on: e.starts_on,
+        p_start_time: e.start_time || null,
+        p_freq: e.freq,
+        p_every: e.every,
+        p_until: e.until || null,
+        p_rotate: e.rotate,
+        p_assignees: e.assignees,
+      }),
+    async deleteEvent(id) {
+      ok(await sb.from('events').delete().eq('id', id));
+    },
+    async setTaskDone(h, eventId, date, done, me) {
+      const q = sb.from('event_done');
+      ok(
+        done
+          ? await q.upsert(
+              { event_id: eventId, occurs_on: date, household_id: h, done_by: me },
+              { onConflict: 'event_id,occurs_on', ignoreDuplicates: true },
+            )
+          : await q.delete().eq('event_id', eventId).eq('occurs_on', date),
+      );
+    },
+
     // Avisa (cb) cada vez que algo del piso cambia en el servidor.
     subscribe(h, cb) {
-      const tables = ['shopping_items', 'expenses', 'expense_shares', 'activity', 'members'];
+      const tables = ['shopping_items', 'expenses', 'expense_shares', 'activity', 'members', 'events', 'event_assignees', 'event_done'];
       let ch = sb.channel(`house-${h}`, { config: { broadcast: { self: false } } });
       for (const table of tables) {
         ch = ch.on('postgres_changes', { event: '*', schema: 'public', table, filter: `household_id=eq.${h}` }, cb);

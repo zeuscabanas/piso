@@ -4,6 +4,7 @@ La compra y los gastos del piso, entre todos.
 
 - **Lista de la compra** compartida, sincronizada al momento entre todos los móviles.
 - **Gastos** tipo Tricount: quién pagó, entre quién se reparte (a partes iguales o a medida), saldos y pagos para quedar en paz.
+- **Calendario**: eventos y tareas, de un día o repetidos (cada día, semana, dos semanas o mes), para una persona, varias, todo el piso o por turnos.
 - **Actividad**: quién ha añadido, comprado o pagado qué.
 - **Sin cuentas**: se entra con el código del piso y tu nombre.
 - **Actualizaciones**: la app avisa cuando hay versión nueva y enseña las novedades.
@@ -15,7 +16,7 @@ Todo corre en planes gratuitos: GitHub Pages (web), GitHub Actions (builds) y Su
 | Pieza | Dónde |
 | --- | --- |
 | Web instalable (PWA) | React + Vite, publicada en GitHub Pages por `.github/workflows/deploy.yml` |
-| Datos y tiempo real | Supabase: `supabase/migrations/0001_init.sql` |
+| Datos y tiempo real | Supabase: `supabase/migrations/` |
 | App Android | Carcasa de Capacitor que carga la web publicada; la compila `.github/workflows/android.yml` |
 
 ### Seguridad

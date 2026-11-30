@@ -20,6 +20,14 @@ export function describe(a, byId, me) {
       return `${who} ${v('has borrado', 'ha borrado')} ${d.title} (${money})`;
     case 'settlement_added':
       return `${byId[d.paid_by]?.name ?? 'Alguien'} ha pagado ${money} a ${byId[d.to]?.name ?? 'alguien'}`;
+    case 'event_added':
+      return `${who} ${v('has apuntado', 'ha apuntado')} en el calendario: ${d.title}`;
+    case 'event_updated':
+      return `${who} ${v('has cambiado', 'ha cambiado')} en el calendario: ${d.title}`;
+    case 'event_deleted':
+      return `${who} ${v('has quitado', 'ha quitado')} del calendario: ${d.title}`;
+    case 'task_done':
+      return `${who} ${v('has hecho', 'ha hecho')}: ${d.title}`;
     case 'member_joined':
       return `${d.name} ha entrado en el piso`;
     case 'member_left':

@@ -8,6 +8,7 @@ export const CHANGELOG = [
     changes: [
       'Lista de la compra compartida y sincronizada al momento.',
       'Gastos del piso con reparto a partes iguales o a medida, saldos y pagos para quedar en paz.',
+      'Calendario del piso: eventos y tareas, de un día o repetidos, para una persona, varias o por turnos.',
       'Actividad del piso: quién ha añadido, comprado o pagado qué.',
       'Entrada con el código del piso, sin cuentas ni contraseñas.',
     ],

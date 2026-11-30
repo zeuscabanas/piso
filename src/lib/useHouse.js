@@ -5,7 +5,9 @@ const cacheKey = (h) => `piso-cache-${h}`;
 
 function readCache(h) {
   try {
-    return JSON.parse(localStorage.getItem(cacheKey(h)));
+    const d = JSON.parse(localStorage.getItem(cacheKey(h)));
+    // copias guardadas por versiones anteriores, sin calendario
+    return d && { events: [], done: [], ...d };
   } catch {
     return null;
   }
