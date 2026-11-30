@@ -38,7 +38,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 500 16px/1.4 'Nunito Variable', ui-rounded, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font: 400 16px/1.45 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
@@ -347,3 +347,8 @@ section { display: grid; gap: 14px; align-content: start; }
   background: var(--surface-2); border-bottom: 1px solid var(--neg); font-size: 0.9rem;
 }
 .notice > span { flex: 1; }
+
+/* tipografía sencilla: pesos más contenidos */
+h1, .topbar h1, .hello h2 { font-weight: 700; letter-spacing: -0.02em; }
+.widget .big, .summary strong { font-weight: 700; letter-spacing: -0.02em; }
+.avatar { font-weight: 700; }

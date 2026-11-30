@@ -3,6 +3,11 @@
 // una entrada. La app enseña estas notas a todos tras actualizarse.
 export const CHANGELOG = [
   {
+    version: '1.1.1',
+    date: '2026-11-30',
+    changes: ['Letra más sencilla y limpia en toda la app.'],
+  },
+  {
     version: '1.1.0',
     date: '2026-11-30',
     changes: [
