@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { api } from '../lib/api.js';
 import { addDays, agenda, monthGrid, REPEATS, repeatOf, todayIso } from '../lib/calendar.js';
 import { Sheet } from './Sheet.jsx';
+import { AvatarStack } from './Avatar.jsx';
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const noon = (iso) => new Date(`${iso}T12:00:00`);
@@ -177,7 +178,7 @@ export function Calendar({ data, me, byId, act, householdId }) {
 
 function Row({ it, byId, me, onToggle, onOpen }) {
   const { ev, who, done } = it;
-  const names = who.length ? who.map((id) => (id === me ? 'Tú' : (byId[id]?.name ?? '?'))).join(', ') : 'Todos';
+  const names = who.length ? who.map((id) => (id === me ? 'Tú' : (byId[id]?.name ?? '?'))).join(', ') : null;
   const meta = [ev.start_time ? ev.start_time.slice(0, 5) : null, names, ev.freq !== 'none' ? repeatOf(ev).label : null]
     .filter(Boolean)
     .join(' · ');
@@ -200,6 +201,7 @@ function Row({ it, byId, me, onToggle, onOpen }) {
         <span className="item-name">{ev.title}</span>
         <span className="item-meta">{meta}</span>
       </div>
+      {who.length ? <AvatarStack ids={who} byId={byId} size={26} /> : <span className="pill">Todos</span>}
     </li>
   );
 }

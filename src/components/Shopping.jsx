@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../lib/api.js';
+import { Avatar } from './Avatar.jsx';
 
 export function Shopping({ data, me, byId, act, householdId }) {
   const [text, setText] = useState('');
@@ -98,7 +99,7 @@ export function Shopping({ data, me, byId, act, householdId }) {
 }
 
 function Item({ item, byId, onToggle, onRemove }) {
-  const who = item.done ? byId[item.done_by]?.name : byId[item.added_by]?.name;
+  const who = byId[item.done ? item.done_by : item.added_by];
   return (
     <li className={item.done ? 'item is-done' : 'item'}>
       <button
@@ -112,10 +113,9 @@ function Item({ item, byId, onToggle, onRemove }) {
       </button>
       <div className="item-text" onClick={() => onToggle(item)}>
         <span className="item-name">{item.name}</span>
-        {(item.note || who) && (
-          <span className="item-meta">{[item.note, who].filter(Boolean).join(' · ')}</span>
-        )}
+        {item.note && <span className="item-meta">{item.note}</span>}
       </div>
+      <Avatar member={who} size={24} />
       <button className="icon-btn" aria-label={`Quitar ${item.name}`} onClick={() => onRemove(item)}>
         ×
       </button>

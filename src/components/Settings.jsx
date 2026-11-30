@@ -1,8 +1,12 @@
 import { useState } from 'react';
 import { api } from '../lib/api.js';
 import { VersionCard } from './Updates.jsx';
+import { Avatar } from './Avatar.jsx';
 
-export function Settings({ data, me, act, householdId, memberships, onSwitch, onAdd, onLeft }) {
+const APK_URL = 'https://github.com/zeuscabanas/piso/releases/latest/download/piso.apk';
+const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
+
+export function Settings({ data, me, byId, act, householdId, memberships, onSwitch, onAdd, onLeft }) {
   const [copied, setCopied] = useState(false);
   const code = data.household.join_code;
   const link = `${location.origin}${location.pathname}?c=${code}`;
@@ -52,7 +56,8 @@ export function Settings({ data, me, act, householdId, memberships, onSwitch, on
         <ul className="list tight">
           {data.members.map((m) => (
             <li key={m.id} className="balance">
-              <span className={m.active ? 'item-name' : 'item-name muted'}>
+              <Avatar member={byId[m.id]} size={32} />
+              <span className={m.active ? 'item-name grow' : 'item-name grow muted'}>
                 {m.name}
                 {m.id === me && <span className="you"> (tú)</span>}
                 {!m.active && ' · ya no vive aquí'}
@@ -74,6 +79,20 @@ export function Settings({ data, me, act, householdId, memberships, onSwitch, on
       </div>
 
       <VersionCard />
+
+      {!isNative && (
+        <div className="card">
+          <div className="section-head">
+            <h2>App para Android</h2>
+          </div>
+          <p className="muted small">
+            Instala la app en tu móvil Android. En iPhone: Compartir → Añadir a pantalla de inicio.
+          </p>
+          <a className="btn" href={APK_URL}>
+            Descargar APK
+          </a>
+        </div>
+      )}
 
       <div className="card stack">
         <button className="btn" onClick={rename}>

@@ -2,6 +2,7 @@
 
 La compra y los gastos del piso, entre todos.
 
+- **Inicio con widgets**: lo de hoy, la compra, tu saldo, lo próximo y las novedades de un vistazo.
 - **Lista de la compra** compartida, sincronizada al momento entre todos los móviles.
 - **Gastos** tipo Tricount: quién pagó, entre quién se reparte (a partes iguales o a medida), saldos y pagos para quedar en paz.
 - **Calendario**: eventos y tareas, de un día o repetidos (cada día, semana, dos semanas o mes), para una persona, varias, todo el piso o por turnos.
@@ -10,6 +11,11 @@ La compra y los gastos del piso, entre todos.
 - **Actualizaciones**: la app avisa cuando hay versión nueva y enseña las novedades.
 
 Todo corre en planes gratuitos: GitHub Pages (web), GitHub Actions (builds) y Supabase Free (datos).
+
+## Descargar
+
+- Web (iPhone, Android, ordenador): https://zeuscabanas.github.io/piso/
+- APK Android: https://github.com/zeuscabanas/piso/releases/latest/download/piso.apk
 
 ## Cómo está montado
 

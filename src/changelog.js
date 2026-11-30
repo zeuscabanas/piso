@@ -6,6 +6,7 @@ export const CHANGELOG = [
     version: '1.0.0',
     date: '2026-11-30',
     changes: [
+      'Inicio con widgets: lo de hoy, la compra, tu saldo, lo próximo y las últimas novedades.',
       'Lista de la compra compartida y sincronizada al momento.',
       'Gastos del piso con reparto a partes iguales o a medida, saldos y pagos para quedar en paz.',
       'Calendario del piso: eventos y tareas, de un día o repetidos, para una persona, varias o por turnos.',

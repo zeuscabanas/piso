@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { api } from '../lib/api.js';
 import { computeBalances, formatMoney, parseMoney, settleUp, splitEqually } from '../lib/money.js';
 import { Sheet } from './Sheet.jsx';
+import { Avatar } from './Avatar.jsx';
 
 const todayIso = () => {
   const d = new Date();
@@ -70,6 +71,7 @@ export function Expenses({ data, me, byId, act, householdId }) {
               const share = e.shares.find((s) => s.member_id === me)?.share_cents ?? 0;
               return (
                 <li key={e.id} className="expense" onClick={() => setEditing(e)}>
+                  <Avatar member={byId[e.paid_by]} size={32} />
                   <div className="item-text">
                     <span className="item-name">
                       {isPay ? `${byId[e.paid_by]?.name} → ${byId[e.shares[0]?.member_id]?.name}` : e.title}
@@ -98,7 +100,8 @@ export function Expenses({ data, me, byId, act, householdId }) {
                 const b = balances[m.id] ?? 0;
                 return (
                   <li key={m.id} className="balance">
-                    <span className="item-name">
+                    <Avatar member={byId[m.id]} size={32} />
+                    <span className="item-name grow">
                       {m.name}
                       {m.id === me && <span className="you"> (tú)</span>}
                     </span>

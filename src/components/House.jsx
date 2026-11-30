@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useHouse } from '../lib/useHouse.js';
+import { Home } from './Home.jsx';
+import { Avatar, COLORS } from './Avatar.jsx';
 import { Shopping } from './Shopping.jsx';
 import { Expenses } from './Expenses.jsx';
 import { Calendar } from './Calendar.jsx';
@@ -8,15 +10,15 @@ import { Settings } from './Settings.jsx';
 import { WhatsNew } from './Updates.jsx';
 
 const TABS = [
+  { id: 'inicio', label: 'Inicio', icon: 'M4 4h7v9H4zM13 4h7v5h-7zM13 11h7v9h-7zM4 15h7v5H4z' },
   { id: 'compra', label: 'Compra', icon: 'M6 6h15l-1.5 9h-12zM6 6 5 3H2m7 18a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm9 0a1 1 0 1 0 0-2 1 1 0 0 0 0 2z' },
   { id: 'gastos', label: 'Gastos', icon: 'M3 7h18v12H3zM3 11h18M7 15h4' },
   { id: 'calendario', label: 'Calendario', icon: 'M4 6h16v14H4zM4 10h16M8 3v4m8-4v4' },
-  { id: 'actividad', label: 'Actividad', icon: 'M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7zm4 10a2 2 0 0 0 4 0' },
   { id: 'piso', label: 'Piso', icon: 'M3 11 12 4l9 7v9h-6v-6H9v6H3z' },
 ];
 
 export function House({ householdId, me, memberships, onSwitch, onAdd, onLeft }) {
-  const [tab, setTab] = useState(() => sessionStorage.getItem('piso-tab') ?? 'compra');
+  const [tab, setTab] = useState(() => sessionStorage.getItem('piso-tab') ?? 'inicio');
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
   const seenKey = `piso-seen-activity-${householdId}`;
@@ -34,7 +36,11 @@ export function House({ householdId, me, memberships, onSwitch, onAdd, onLeft })
 
   const { data, offline, act } = useHouse(householdId, me, { onToast: showToast, onLost: onLeft });
 
-  const byId = useMemo(() => Object.fromEntries((data?.members ?? []).map((m) => [m.id, m])), [data]);
+  // cada persona lleva su color, por orden de llegada al piso
+  const byId = useMemo(
+    () => Object.fromEntries((data?.members ?? []).map((m, i) => [m.id, { ...m, color: COLORS[i % COLORS.length] }])),
+    [data],
+  );
   const topActivity = data?.activity[0]?.id ?? 0;
   const unread = (data?.activity ?? []).filter((a) => a.id > seen && a.member_id !== me).length;
 
@@ -60,12 +66,25 @@ export function House({ householdId, me, memberships, onSwitch, onAdd, onLeft })
   return (
     <div className="app">
       <header className="topbar">
-        <h1>{data.household.name}</h1>
-        <span className="who">{byId[me]?.name}</span>
+        <h1>{tab === 'inicio' ? data.household.name : (TABS.find((t) => t.id === tab)?.label ?? 'Novedades')}</h1>
+        <button
+          className={`bell ${tab === 'actividad' ? 'on' : ''}`}
+          onClick={() => setTab(tab === 'actividad' ? 'inicio' : 'actividad')}
+          aria-label={unread ? `Novedades: ${unread} sin ver` : 'Novedades'}
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7zm4 10a2 2 0 0 0 4 0" />
+          </svg>
+          {unread > 0 && <b className="badge">{unread > 9 ? '9+' : unread}</b>}
+        </button>
+        <button className="me" onClick={() => setTab('piso')} aria-label="Mi piso">
+          <Avatar member={byId[me]} size={34} you />
+        </button>
       </header>
       {offline && <div className="offline">Sin conexión · viendo la última copia</div>}
 
       <main>
+        {tab === 'inicio' && <Home {...ctx} go={setTab} />}
         {tab === 'compra' && <Shopping {...ctx} />}
         {tab === 'gastos' && <Expenses {...ctx} />}
         {tab === 'calendario' && <Calendar {...ctx} />}
@@ -84,7 +103,6 @@ export function House({ householdId, me, memberships, onSwitch, onAdd, onLeft })
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d={t.icon} />
               </svg>
-              {t.id === 'actividad' && unread > 0 && <b className="badge">{unread > 9 ? '9+' : unread}</b>}
             </span>
             {t.label}
           </button>

@@ -1,4 +1,5 @@
 import { formatMoney } from '../lib/money.js';
+import { Avatar } from './Avatar.jsx';
 
 // Frase en castellano para cada tipo de actividad.
 export function describe(a, byId, me) {
@@ -57,11 +58,12 @@ export function Activity({ data, me, byId, seen }) {
       <ul className="list">
         {data.activity.map((a) => (
           <li key={a.id} className={a.id > seen && a.member_id !== me ? 'activity is-new' : 'activity'}>
-            <span className="dot" aria-hidden="true" />
+            <Avatar member={byId[a.member_id]} size={30} />
             <div className="item-text">
               <span className="item-name">{describe(a, byId, me)}</span>
               <span className="item-meta">{when(a.created_at)}</span>
             </div>
+            <span className="dot" aria-hidden="true" />
           </li>
         ))}
       </ul>
