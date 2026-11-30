@@ -36,23 +36,30 @@ jobs:
           grep -E "versionCode|versionName" android/app/build.gradle
           echo "CODE=$CODE" >> "$GITHUB_ENV"
 
-      - name: Compilar
-        working-directory: android
-        run: ./gradlew --no-daemon assembleRelease
-
-      - name: Firmar
+      # Con la clave de firma en los secretos sale un APK de release firmado con
+      # ella. Sin secretos sale un APK de depuración (firma temporal): se instala
+      # igual, pero un APK posterior no se podrá instalar encima sin desinstalar.
+      - name: Compilar y firmar
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          test -n "$KEYSTORE_B64" || { echo "Falta el secreto ANDROID_KEYSTORE_B64"; exit 1; }
-          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/piso.keystore"
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          UNSIGNED=android/app/build/outputs/apk/release/app-release-unsigned.apk
-          "$BT/zipalign" -f -p 4 "$UNSIGNED" aligned.apk
-          "$BT/apksigner" sign --ks "$RUNNER_TEMP/piso.keystore" --ks-pass env:KEYSTORE_PASSWORD --out piso.apk aligned.apk
-          "$BT/apksigner" verify --print-certs piso.apk | head -3
-          rm "$RUNNER_TEMP/piso.keystore"
+          cd android
+          if [ -n "$KEYSTORE_B64" ]; then
+            ./gradlew --no-daemon assembleRelease
+            cd ..
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/piso.keystore"
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            "$BT/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/piso.keystore" --ks-pass env:KEYSTORE_PASSWORD --out piso.apk aligned.apk
+            rm "$RUNNER_TEMP/piso.keystore"
+          else
+            echo "::warning::Sin clave de firma: APK de depuración con firma temporal"
+            ./gradlew --no-daemon assembleDebug
+            cd ..
+            cp android/app/build/outputs/apk/debug/app-debug.apk piso.apk
+          fi
+          ls -la piso.apk
 
       - uses: actions/upload-artifact@v4
         with:
