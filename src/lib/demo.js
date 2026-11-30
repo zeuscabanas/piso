@@ -1,0 +1,109 @@
+// Backend falso en memoria para probar la interfaz (?demo). No guarda nada.
+import { splitEqually } from './money.js';
+
+const uid = () => crypto.randomUUID();
+const now = () => new Date().toISOString();
+const today = (offset = 0) => new Date(Date.now() - offset * 864e5).toISOString().slice(0, 10);
+
+export function createDemoApi() {
+  const h = 'demo-house';
+  const [cesar, ana, luis] = [uid(), uid(), uid()];
+  const ids = [cesar, ana, luis];
+  let actId = 0;
+  const db = {
+    household: { id: h, name: 'Piso de prueba', join_code: 'DEMO2345' },
+    members: [
+      { id: cesar, household_id: h, name: 'César', active: true },
+      { id: ana, household_id: h, name: 'Ana', active: true },
+      { id: luis, household_id: h, name: 'Luis', active: true },
+    ],
+    items: [],
+    expenses: [],
+    activity: [],
+  };
+  const listeners = new Set();
+  const changed = () => listeners.forEach((cb) => setTimeout(cb, 0));
+  const log = (member_id, kind, data) =>
+    db.activity.unshift({ id: ++actId, household_id: h, member_id, kind, data, created_at: now() });
+
+  const seedItem = (name, by, note, done) => {
+    db.items.push({
+      id: uid(), household_id: h, name, note: note ?? null, done: !!done,
+      added_by: by, done_by: done ? ana : null, created_at: now(), done_at: done ? now() : null,
+    });
+    log(by, 'item_added', { name });
+  };
+  const seedExpense = (title, amount, paid_by, who, daysAgo) => {
+    db.expenses.push({
+      id: uid(), household_id: h, title, amount_cents: amount, paid_by, kind: 'expense',
+      spent_on: today(daysAgo), created_at: now(), shares: splitEqually(amount, who),
+    });
+    log(paid_by, 'expense_added', { title, amount_cents: amount, paid_by });
+  };
+  seedExpense('Fianza del wifi', 6000, cesar, ids, 6);
+  seedExpense('Compra Mercadona', 8743, ana, ids, 3);
+  seedExpense('Productos de limpieza', 1890, luis, ids, 2);
+  seedExpense('Cena del viernes', 4200, cesar, [cesar, ana], 1);
+  seedItem('Leche', ana, '2 bricks');
+  seedItem('Papel de cocina', luis);
+  seedItem('Huevos', cesar, 'docena');
+  seedItem('Lavavajillas', ana, null, true);
+
+  const sortExpenses = () =>
+    db.expenses.sort((a, b) => b.spent_on.localeCompare(a.spent_on) || b.created_at.localeCompare(a.created_at));
+
+  return {
+    init: async () => 'demo-user',
+    myHouseholds: async () => [{ household_id: h, member_id: cesar }],
+    createHousehold: async () => ({ household_id: h, member_id: cesar, join_code: db.household.join_code }),
+    preview: async () => ({ household_id: h, name: db.household.name, members: db.members }),
+    join: async () => ({ household_id: h, member_id: cesar }),
+    leave: async () => {},
+    renameHousehold: async (_h, name) => { db.household.name = name; changed(); },
+    setMemberActive: async (id, active) => {
+      db.members.find((m) => m.id === id).active = active;
+      changed();
+    },
+    load: async () => {
+      sortExpenses();
+      return JSON.parse(JSON.stringify(db));
+    },
+    addItem: async (_h, name, note, me) => {
+      const it = { id: uid(), household_id: h, name, note: note || null, done: false, added_by: me, created_at: now() };
+      db.items.push(it);
+      log(me, 'item_added', { name });
+      changed();
+      return it;
+    },
+    setItemDone: async (id, done, me) => {
+      const it = db.items.find((i) => i.id === id);
+      Object.assign(it, { done, done_by: done ? me : null, done_at: done ? now() : null });
+      if (done) log(me, 'item_bought', { name: it.name });
+      changed();
+    },
+    deleteItem: async (id) => { db.items = db.items.filter((i) => i.id !== id); changed(); },
+    clearDone: async () => { db.items = db.items.filter((i) => !i.done); changed(); },
+    saveExpense: async (e) => {
+      const total = e.shares.reduce((a, s) => a + s.share_cents, 0);
+      if (total !== e.amount_cents) throw new Error('El reparto no suma el total.');
+      const isNew = !e.id;
+      if (isNew) db.expenses.push({ ...e, id: uid(), created_at: now(), kind: e.kind ?? 'expense' });
+      else Object.assign(db.expenses.find((x) => x.id === e.id), e);
+      log(cesar, e.kind === 'settlement' ? 'settlement_added' : isNew ? 'expense_added' : 'expense_updated', {
+        title: e.title, amount_cents: e.amount_cents, paid_by: e.paid_by,
+        to: e.kind === 'settlement' ? e.shares[0].member_id : null,
+      });
+      changed();
+    },
+    deleteExpense: async (id) => {
+      const e = db.expenses.find((x) => x.id === id);
+      db.expenses = db.expenses.filter((x) => x.id !== id);
+      log(cesar, 'expense_deleted', { title: e.title, amount_cents: e.amount_cents });
+      changed();
+    },
+    subscribe: (_h, cb) => {
+      listeners.add(cb);
+      return { ping: () => {}, close: () => listeners.delete(cb) };
+    },
+  };
+}

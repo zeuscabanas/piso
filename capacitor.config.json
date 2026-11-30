@@ -1,0 +1,10 @@
+{
+  "appId": "es.zeuscabanas.piso",
+  "appName": "Piso",
+  "webDir": "dist",
+  "backgroundColor": "#14130f",
+  "server": {
+    "url": "https://zeuscabanas.github.io/piso/",
+    "androidScheme": "https"
+  }
+}
