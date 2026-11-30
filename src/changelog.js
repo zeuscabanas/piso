@@ -3,6 +3,11 @@
 // una entrada. La app enseña estas notas a todos tras actualizarse.
 export const CHANGELOG = [
   {
+    version: '1.0.1',
+    date: '2026-11-30',
+    changes: ['Pantalla de inicio más limpia: menos color y solo lo que importa hoy.'],
+  },
+  {
     version: '1.0.0',
     date: '2026-11-30',
     changes: [

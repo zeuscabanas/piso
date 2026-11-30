@@ -2,8 +2,7 @@ import { useMemo, useState } from 'react';
 import { api } from '../lib/api.js';
 import { addDays, agenda, todayIso } from '../lib/calendar.js';
 import { computeBalances, formatMoney, settleUp } from '../lib/money.js';
-import { describe } from './Activity.jsx';
-import { Avatar, AvatarStack } from './Avatar.jsx';
+import { AvatarStack } from './Avatar.jsx';
 
 const greeting = () => {
   const h = new Date().getHours();
@@ -65,18 +64,17 @@ export function Home({ data, me, byId, act, householdId, go }) {
         </p>
       </div>
 
+      {todayMine.length + todayOthers.length > 0 && (
       <article className="widget w-today">
         <header>
           <h3>
-            <span aria-hidden="true">☀️</span> Hoy
+            Hoy
           </h3>
           <button className="link" onClick={() => go('calendario')}>
             Calendario
           </button>
         </header>
-        {todayMine.length + todayOthers.length === 0 ? (
-          <p className="widget-empty">Día libre en el piso.</p>
-        ) : (
+        {(
           <ul className="mini-list">
             {[...todayMine, ...todayOthers].map((it) => (
               <li key={it.ev.id} className={it.done ? 'is-done' : ''}>
@@ -103,12 +101,13 @@ export function Home({ data, me, byId, act, householdId, go }) {
           </ul>
         )}
       </article>
+      )}
 
       <div className="widget-pair">
         <article className="widget w-shop" onClick={() => go('compra')}>
           <header>
             <h3>
-              <span aria-hidden="true">🛒</span> Compra
+            Compra
             </h3>
           </header>
           <strong className="big">{pending.length}</strong>
@@ -125,7 +124,7 @@ export function Home({ data, me, byId, act, householdId, go }) {
         <article className="widget w-money" onClick={() => go('gastos')}>
           <header>
             <h3>
-              <span aria-hidden="true">💶</span> Tu saldo
+            Tu saldo
             </h3>
           </header>
           <strong className={`big ${mine > 0 ? 'pos' : mine < 0 ? 'neg' : ''}`}>{formatMoney(mine, { sign: true })}</strong>
@@ -158,15 +157,14 @@ export function Home({ data, me, byId, act, householdId, go }) {
         </button>
       </form>
 
+      {next.length > 0 && (
       <article className="widget w-next">
         <header>
           <h3>
-            <span aria-hidden="true">📅</span> Lo próximo
+            Lo próximo
           </h3>
         </header>
-        {next.length === 0 ? (
-          <p className="widget-empty">Nada apuntado para estos días.</p>
-        ) : (
+        {(
           <ul className="mini-list">
             {next.map((it) => (
               <li key={`${it.ev.id}-${it.date}`} onClick={() => go('calendario')}>
@@ -178,25 +176,7 @@ export function Home({ data, me, byId, act, householdId, go }) {
           </ul>
         )}
       </article>
-
-      <article className="widget w-feed">
-        <header>
-          <h3>
-            <span aria-hidden="true">✨</span> Últimas novedades
-          </h3>
-          <button className="link" onClick={() => go('actividad')}>
-            Ver todo
-          </button>
-        </header>
-        <ul className="mini-list">
-          {data.activity.slice(0, 4).map((a) => (
-            <li key={a.id}>
-              <Avatar member={byId[a.member_id]} size={24} />
-              <span className="grow small">{describe(a, byId, me)}</span>
-            </li>
-          ))}
-        </ul>
-      </article>
+      )}
     </section>
   );
 }
