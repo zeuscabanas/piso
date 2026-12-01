@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { api } from '../lib/api.js';
-import { addDays, agenda, todayIso } from '../lib/calendar.js';
+import { absentOn, addDays, agenda, todayIso } from '../lib/calendar.js';
 import { computeBalances, formatMoney, settleUp } from '../lib/money.js';
 import { AvatarStack } from './Avatar.jsx';
 
@@ -27,6 +27,8 @@ export function Home({ data, me, byId, act, householdId, go }) {
   const todayOthers = upcoming.filter((it) => it.date === today && !forMe(it));
   const next = upcoming.filter((it) => it.date > today).slice(0, 3);
   const left = todayMine.filter((it) => it.ev.kind === 'task' && !it.done).length;
+
+  const awayToday = [...new Set(absentOn(data.absences, today).map((a) => a.member_id))].filter((id) => id !== me);
 
   const add = (e) => {
     e.preventDefault();
@@ -62,6 +64,12 @@ export function Home({ data, me, byId, act, householdId, go }) {
               ? 'Lo de hoy está hecho.'
               : 'Hoy no te toca nada.'}
         </p>
+        {awayToday.length > 0 && (
+          <p className="away-today" onClick={() => go('calendario')}>
+            <AvatarStack ids={awayToday} byId={byId} />
+            {awayToday.map((id) => byId[id]?.name).join(', ')} {awayToday.length === 1 ? 'no está' : 'no están'} hoy
+          </p>
+        )}
       </div>
 
       {todayMine.length + todayOthers.length > 0 && (

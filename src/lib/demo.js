@@ -22,6 +22,7 @@ export function createDemoApi() {
     activity: [],
     events: [],
     done: [],
+    absences: [],
   };
   const listeners = new Set();
   const changed = () => listeners.forEach((cb) => setTimeout(cb, 0));
@@ -62,6 +63,13 @@ export function createDemoApi() {
   seedEvent({ kind: 'event', title: 'Pagar el alquiler', starts_on: today(20), freq: 'monthly' }, [cesar]);
   seedEvent({ kind: 'event', title: 'Cena de piso', starts_on: today(-5), start_time: '21:00' }, [cesar, ana]);
   db.done.push({ event_id: db.events[0].id, occurs_on: today(1), done_by: ana });
+
+  db.absences.push(
+    { id: uid(), household_id: h, member_id: ana, starts_on: today(-3), ends_on: today(-8), note: 'Puente' },
+    { id: uid(), household_id: h, member_id: luis, starts_on: today(-6), ends_on: today(-6), note: null },
+    { id: uid(), household_id: h, member_id: cesar, starts_on: today(-21), ends_on: today(-33), note: 'Navidad' },
+    { id: uid(), household_id: h, member_id: ana, starts_on: today(-22), ends_on: today(-30), note: null },
+  );
 
   const sortExpenses = () =>
     db.expenses.sort((a, b) => b.spent_on.localeCompare(a.spent_on) || b.created_at.localeCompare(a.created_at));
@@ -142,6 +150,16 @@ export function createDemoApi() {
       }
       changed();
     },
+    saveAbsence: async (a) => {
+      if (a.id) Object.assign(db.absences.find((x) => x.id === a.id), a);
+      else {
+        db.absences.push({ ...a, id: uid(), member_id: cesar });
+        log(cesar, 'absence_added', { starts_on: a.starts_on, ends_on: a.ends_on });
+      }
+      db.absences.sort((x, y) => x.starts_on.localeCompare(y.starts_on));
+      changed();
+    },
+    deleteAbsence: async (id) => { db.absences = db.absences.filter((x) => x.id !== id); changed(); },
     subscribe: (_h, cb) => {
       listeners.add(cb);
       return { ping: () => {}, close: () => listeners.delete(cb) };

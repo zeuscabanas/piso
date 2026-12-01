@@ -103,3 +103,11 @@ export const REPEATS = [
 export const repeatOf = (ev) =>
   REPEATS.find((r) => r.freq === ev.freq && r.every === (ev.every ?? 1)) ??
   { id: 'custom', label: `Cada ${ev.every} ${ev.freq === 'daily' ? 'días' : ev.freq === 'weekly' ? 'semanas' : 'meses'}`, freq: ev.freq, every: ev.every };
+
+// Ausencias que tocan un día, o un rango de días
+export const absentOn = (absences, iso) => absences.filter((a) => a.starts_on <= iso && iso <= a.ends_on);
+export const absentBetween = (absences, from, to) => absences.filter((a) => a.starts_on <= to && from <= a.ends_on);
+
+const shortDate = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+export const rangeLabel = (a) =>
+  a.starts_on === a.ends_on ? shortDate(a.starts_on) : `${shortDate(a.starts_on)} – ${shortDate(a.ends_on)}`;

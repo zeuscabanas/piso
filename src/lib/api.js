@@ -15,6 +15,8 @@ const ERRORS = {
   bad_member: 'Esa persona no está en el piso.',
   name_required: 'Escribe tu nombre.',
   household_full: 'El piso está lleno.',
+  too_many: 'Has apuntado demasiadas ausencias. Borra alguna antigua.',
+  absences_check: 'Revisa las fechas: el final no puede ser antes del inicio ni durar más de un año.',
   member_protected: 'Esa persona tiene su cuenta guardada con Google: solo puede entrar con su Google.',
   identity_already_exists: 'Esa cuenta de Google ya está en uso en Piso.',
   manual_linking_disabled: 'Falta activar la vinculación de cuentas en Supabase.',
@@ -151,7 +153,7 @@ function createSupabaseApi() {
 
     async load(h) {
       const since = new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10);
-      const [household, members, items, expenses, activity, events, done] = await Promise.all([
+      const [household, members, items, expenses, activity, events, done, absences] = await Promise.all([
         sb.from('households').select('*').eq('id', h).maybeSingle(),
         sb.from('members').select('*').eq('household_id', h).order('created_at'),
         sb.from('shopping_items').select('*').eq('household_id', h).order('created_at'),
@@ -164,6 +166,7 @@ function createSupabaseApi() {
         sb.from('activity').select('*').eq('household_id', h).order('id', { ascending: false }).limit(80),
         sb.from('events').select('*, assignees:event_assignees(member_id, position)').eq('household_id', h),
         sb.from('event_done').select('event_id, occurs_on, done_by').eq('household_id', h).gte('occurs_on', since),
+        sb.from('absences').select('*').eq('household_id', h).gte('ends_on', since).order('starts_on'),
       ]);
       return {
         household: ok(household),
@@ -173,6 +176,7 @@ function createSupabaseApi() {
         activity: ok(activity),
         events: ok(events),
         done: ok(done),
+        absences: ok(absences),
       };
     },
 
@@ -245,9 +249,22 @@ function createSupabaseApi() {
       );
     },
 
+    // Días que no vas a estar. El servidor la apunta siempre a tu nombre.
+    async saveAbsence(a) {
+      const row = { starts_on: a.starts_on, ends_on: a.ends_on, note: a.note || null };
+      ok(
+        a.id
+          ? await sb.from('absences').update(row).eq('id', a.id)
+          : await sb.from('absences').insert({ ...row, household_id: a.household_id, member_id: a.member_id }),
+      );
+    },
+    async deleteAbsence(id) {
+      ok(await sb.from('absences').delete().eq('id', id));
+    },
+
     // Avisa (cb) cada vez que algo del piso cambia en el servidor.
     subscribe(h, cb) {
-      const tables = ['shopping_items', 'expenses', 'expense_shares', 'activity', 'members', 'events', 'event_assignees', 'event_done'];
+      const tables = ['shopping_items', 'expenses', 'expense_shares', 'activity', 'members', 'events', 'event_assignees', 'event_done', 'absences'];
       let ch = sb.channel(`house-${h}`, { config: { broadcast: { self: false } } });
       for (const table of tables) {
         ch = ch.on('postgres_changes', { event: '*', schema: 'public', table, filter: `household_id=eq.${h}` }, cb);

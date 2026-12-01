@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { api } from '../lib/api.js';
-import { addDays, agenda, monthGrid, REPEATS, repeatOf, todayIso } from '../lib/calendar.js';
+import { absentBetween, absentOn, addDays, agenda, monthGrid, rangeLabel, REPEATS, repeatOf, todayIso } from '../lib/calendar.js';
 import { Sheet } from './Sheet.jsx';
-import { AvatarStack } from './Avatar.jsx';
+import { Avatar, AvatarStack } from './Avatar.jsx';
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const noon = (iso) => new Date(`${iso}T12:00:00`);
@@ -19,7 +19,7 @@ export function Calendar({ data, me, byId, act, householdId }) {
   const [mineOnly, setMineOnly] = useState(false);
   const [selected, setSelected] = useState(today);
   const [month, setMonth] = useState(() => ({ y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1 }));
-  const [editing, setEditing] = useState(null); // null | { ev } | { date }
+  const [editing, setEditing] = useState(null); // null | { ev } | { date } | { absence }
 
   const grid = useMemo(() => monthGrid(month.y, month.m), [month]);
   const [from, to] = view === 'mes' ? [grid[0], grid[grid.length - 1]] : [today, addDays(today, 30)];
@@ -36,6 +36,9 @@ export function Calendar({ data, me, byId, act, householdId }) {
   const move = (n) => {
     const d = new Date(Date.UTC(month.y, month.m + n, 1));
     setMonth({ y: d.getUTCFullYear(), m: d.getUTCMonth() });
+    // al cambiar de mes, el día elegido pasa a ser de ese mes
+    const first = d.toISOString().slice(0, 10);
+    setSelected(first.slice(0, 7) === today.slice(0, 7) ? today : first);
   };
   const goToday = () => {
     setMonth({ y: Number(today.slice(0, 4)), m: Number(today.slice(5, 7)) - 1 });
@@ -52,6 +55,32 @@ export function Calendar({ data, me, byId, act, householdId }) {
           : [...d.done, { event_id: it.ev.id, occurs_on: it.date, done_by: me }],
       }),
     );
+
+  // Ausencias: se pintan en el color de cada persona
+  const awayRows = (list) => (
+    <ul className="list">
+      {list.map((a) => (
+        <li
+          key={a.id}
+          className="away-row"
+          onClick={() => a.member_id === me && setEditing({ absence: a })}
+          style={{ '--who': byId[a.member_id]?.color }}
+        >
+          <Avatar member={byId[a.member_id]} size={28} />
+          <div className="item-text">
+            <span className="item-name">
+              {a.member_id === me ? 'Tú no estás' : `${byId[a.member_id]?.name ?? '?'} no está`}
+            </span>
+            <span className="item-meta">{[rangeLabel(a), a.note].filter(Boolean).join(' · ')}</span>
+          </div>
+          {a.member_id === me && <span className="pill">Editar</span>}
+        </li>
+      ))}
+    </ul>
+  );
+  const awaySelected = absentOn(data.absences, selected);
+  const awaySoon = absentBetween(data.absences, today, addDays(today, 30));
+  const awayPeople = [...new Set(absentBetween(data.absences, grid[0], grid[grid.length - 1]).map((a) => a.member_id))];
 
   const monthName = new Date(Date.UTC(month.y, month.m, 15)).toLocaleDateString('es-ES', {
     month: 'long',
@@ -116,7 +145,7 @@ export function Calendar({ data, me, byId, act, householdId }) {
                   key={iso}
                   className={cls}
                   onClick={() => setSelected(iso)}
-                  aria-label={`${dayTitle(iso)}, ${list.length} cosas`}
+                  aria-label={`${dayTitle(iso)}, ${list.length} cosas, ${absentOn(data.absences, iso).length} fuera`}
                   aria-pressed={iso === selected}
                 >
                   <span>{Number(iso.slice(8))}</span>
@@ -125,17 +154,44 @@ export function Calendar({ data, me, byId, act, householdId }) {
                       <i key={it.ev.id} className={`${it.ev.kind} ${it.done ? 'done' : ''}`} />
                     ))}
                   </span>
+                  <span className="away-bars">
+                    {[...new Set(absentOn(data.absences, iso).map((a) => a.member_id))].slice(0, 5).map((id) => (
+                      <i key={id} style={{ background: byId[id]?.color }} />
+                    ))}
+                  </span>
                 </button>
               );
             })}
           </div>
+          {awayPeople.length > 0 && (
+            <div className="legend" aria-label="Quién falta este mes">
+              <span>Fuera:</span>
+              {awayPeople.map((id) => (
+                <span key={id}>
+                  <i style={{ background: byId[id]?.color }} />
+                  {byId[id]?.name}
+                </span>
+              ))}
+            </div>
+          )}
           <div className="section-head">
             <h2>{dayTitle(selected)}</h2>
           </div>
-          {byDay[selected]?.length ? rows(byDay[selected]) : <p className="empty">Nada este día.</p>}
+          {awaySelected.length > 0 && awayRows(awaySelected)}
+          {byDay[selected]?.length
+            ? rows(byDay[selected])
+            : awaySelected.length === 0 && <p className="empty">Nada este día.</p>}
         </>
       )}
 
+      {view === 'agenda' && awaySoon.length > 0 && (
+        <div className="stack-tight">
+          <div className="section-head">
+            <h2>Fuera del piso</h2>
+          </div>
+          {awayRows(awaySoon)}
+        </div>
+      )}
       {view === 'agenda' &&
         (items.length === 0 ? (
           <p className="empty">Nada en los próximos 30 días.</p>
@@ -156,8 +212,23 @@ export function Calendar({ data, me, byId, act, householdId }) {
         + Apuntar
       </button>
 
-      {editing && (
+      {editing?.absence && (
+        <AbsenceForm
+          absence={editing.absence}
+          onBack={editing.absence.id ? null : () => setEditing({ date: editing.absence.starts_on })}
+          onClose={() => setEditing(null)}
+          onSave={async (a) => {
+            if (await act(() => api.saveAbsence({ ...a, household_id: householdId, member_id: me }))) setEditing(null);
+          }}
+          onDelete={async (a) => {
+            if (await act(() => api.deleteAbsence(a.id))) setEditing(null);
+          }}
+        />
+      )}
+
+      {editing && !editing.absence && (
         <EventForm
+          onAway={(date) => setEditing({ absence: { starts_on: date, ends_on: date, note: '' } })}
           event={editing.ev}
           date={editing.date}
           members={data.members}
@@ -206,7 +277,7 @@ function Row({ it, byId, me, onToggle, onOpen }) {
   );
 }
 
-function EventForm({ event, date, members, onClose, onSave, onDelete }) {
+function EventForm({ event, date, members, onClose, onSave, onDelete, onAway }) {
   const startIds = [...(event?.assignees ?? [])].sort((a, b) => a.position - b.position).map((a) => a.member_id);
   const people = members.filter((m) => m.active || startIds.includes(m.id));
   const [kind, setKind] = useState(event?.kind ?? 'event');
@@ -257,6 +328,11 @@ function EventForm({ event, date, members, onClose, onSave, onDelete }) {
           <button type="button" aria-selected={kind === 'task'} onClick={() => setKind('task')}>
             Tarea
           </button>
+          {!event && (
+            <button type="button" aria-selected={false} onClick={() => onAway(startsOn)}>
+              No estoy
+            </button>
+          )}
         </div>
         <label>
           {kind === 'task' ? 'Qué hay que hacer' : 'Qué pasa'}
@@ -333,6 +409,74 @@ function EventForm({ event, date, members, onClose, onSave, onDelete }) {
         </button>
         {event && (
           <button type="button" className="btn danger" onClick={() => onDelete(event)}>
+            Borrar
+          </button>
+        )}
+      </form>
+    </Sheet>
+  );
+}
+
+function AbsenceForm({ absence, onBack, onClose, onSave, onDelete }) {
+  const [from, setFrom] = useState(absence.starts_on);
+  const [to, setTo] = useState(absence.ends_on);
+  const [note, setNote] = useState(absence.note ?? '');
+  const [busy, setBusy] = useState(false);
+  const bad = to < from;
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (busy || bad) return;
+    setBusy(true);
+    await onSave({ id: absence.id, starts_on: from, ends_on: to, note: note.trim() });
+    setBusy(false);
+  };
+
+  return (
+    <Sheet title={absence.id ? 'Editar ausencia' : 'Apuntar en el calendario'} onClose={onClose}>
+      <form className="stack" onSubmit={submit}>
+        {onBack && (
+          <div className="segmented">
+            <button type="button" aria-selected={false} onClick={onBack}>
+              Evento
+            </button>
+            <button type="button" aria-selected={false} onClick={onBack}>
+              Tarea
+            </button>
+            <button type="button" aria-selected>
+              No estoy
+            </button>
+          </div>
+        )}
+        <p className="muted small">Los días que no vas a estar en el piso. Tus compañeros los verán en tu color.</p>
+        <div className="row">
+          <label className="grow">
+            Desde
+            <input
+              type="date"
+              value={from}
+              onChange={(e) => {
+                setFrom(e.target.value);
+                if (to < e.target.value) setTo(e.target.value);
+              }}
+              required
+            />
+          </label>
+          <label className="grow">
+            Hasta (incluido)
+            <input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} required />
+          </label>
+        </div>
+        {bad && <p className="error">El último día es anterior al primero.</p>}
+        <label>
+          Nota (opcional)
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Navidad, viaje, casa de mis padres…" maxLength={80} />
+        </label>
+        <button className="btn primary big" disabled={busy || bad}>
+          Guardar
+        </button>
+        {absence.id && (
+          <button type="button" className="btn danger" onClick={() => onDelete(absence)}>
             Borrar
           </button>
         )}

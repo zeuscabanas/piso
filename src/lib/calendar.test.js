@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addDays, addMonths, agenda, assigneesFor, monthGrid, occurrences } from './calendar.js';
+import { absentBetween, absentOn, addDays, addMonths, agenda, assigneesFor, monthGrid, occurrences } from './calendar.js';
 
 const dates = (ev, from, to) => occurrences(ev, from, to).map((o) => o.date);
 
@@ -89,5 +89,24 @@ describe('monthGrid', () => {
     expect(g.length % 7).toBe(0);
     expect(g).toContain('2026-12-31');
     expect(monthGrid(2027, 1).length).toBe(28); // febrero 2027: lunes 1 a domingo 28
+  });
+});
+
+describe('ausencias', () => {
+  const abs = [
+    { id: 1, starts_on: '2026-12-22', ends_on: '2027-01-02' },
+    { id: 2, starts_on: '2026-12-05', ends_on: '2026-12-05' },
+  ];
+  it('incluye el primer y el último día', () => {
+    expect(absentOn(abs, '2026-12-21').map((a) => a.id)).toEqual([]);
+    expect(absentOn(abs, '2026-12-22').map((a) => a.id)).toEqual([1]);
+    expect(absentOn(abs, '2027-01-02').map((a) => a.id)).toEqual([1]);
+    expect(absentOn(abs, '2027-01-03').map((a) => a.id)).toEqual([]);
+    expect(absentOn(abs, '2026-12-05').map((a) => a.id)).toEqual([2]);
+  });
+  it('detecta las que solapan con un rango', () => {
+    expect(absentBetween(abs, '2026-12-01', '2026-12-10').map((a) => a.id)).toEqual([2]);
+    expect(absentBetween(abs, '2027-01-02', '2027-02-01').map((a) => a.id)).toEqual([1]);
+    expect(absentBetween(abs, '2026-12-06', '2026-12-21')).toEqual([]);
   });
 });

@@ -29,6 +29,11 @@ export function describe(a, byId, me) {
       return `${who} ${v('has quitado', 'ha quitado')} del calendario: ${d.title}`;
     case 'task_done':
       return `${who} ${v('has hecho', 'ha hecho')}: ${d.title}`;
+    case 'absence_added': {
+      const f = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+      const days = d.starts_on === d.ends_on ? `el ${f(d.starts_on)}` : `del ${f(d.starts_on)} al ${f(d.ends_on)}`;
+      return `${who} no ${v('estarás', 'estará')} en el piso ${days}`;
+    }
     case 'device_joined':
       return `${d.name} ha entrado desde un dispositivo nuevo`;
     case 'code_rotated':

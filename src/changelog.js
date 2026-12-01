@@ -3,6 +3,14 @@
 // una entrada. La app enseña estas notas a todos tras actualizarse.
 export const CHANGELOG = [
   {
+    version: '1.3.0',
+    date: '2026-12-01',
+    changes: [
+      'Calendario: apunta los días que no vas a estar en el piso (Apuntar → No estoy).',
+      'Cada persona sale en su color, para ver de un vistazo quién falta y cuándo.',
+    ],
+  },
+  {
     version: '1.2.0',
     date: '2026-11-30',
     changes: [

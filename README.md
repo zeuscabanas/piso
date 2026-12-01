@@ -6,6 +6,7 @@ La compra y los gastos del piso, entre todos.
 - **Lista de la compra** compartida, sincronizada al momento entre todos los móviles.
 - **Gastos** tipo Tricount: quién pagó, entre quién se reparte (a partes iguales o a medida), saldos y pagos para quedar en paz.
 - **Calendario**: eventos y tareas, de un día o repetidos (cada día, semana, dos semanas o mes), para una persona, varias, todo el piso o por turnos.
+- **Ausencias**: cada uno apunta los días que no va a estar y el calendario los pinta en su color.
 - **Actividad**: quién ha añadido, comprado o pagado qué.
 - **Sin cuentas**: se entra con el código del piso y tu nombre.
 - **Actualizaciones**: la app avisa cuando hay versión nueva y enseña las novedades.

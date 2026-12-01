@@ -352,3 +352,14 @@ section { display: grid; gap: 14px; align-content: start; }
 h1, .topbar h1, .hello h2 { font-weight: 700; letter-spacing: -0.02em; }
 .widget .big, .summary strong { font-weight: 700; letter-spacing: -0.02em; }
 .avatar { font-weight: 700; }
+
+/* ---------- ausencias ---------- */
+.day { position: relative; min-height: 54px; padding-bottom: 8px; }
+.away-bars { position: absolute; left: 4px; right: 4px; bottom: 3px; display: flex; gap: 2px; height: 4px; }
+.away-bars i { flex: 1; border-radius: 2px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.8rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 4px; border-radius: 2px; }
+.list > li.away-row { border-left: 4px solid var(--who, var(--line)); min-height: 56px; }
+.away-today { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.9rem; cursor: pointer; }
+.segmented button { padding: 0 8px; }

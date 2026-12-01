@@ -7,7 +7,7 @@ function readCache(h) {
   try {
     const d = JSON.parse(localStorage.getItem(cacheKey(h)));
     // copias guardadas por versiones anteriores, sin calendario
-    return d && { events: [], done: [], ...d };
+    return d && { events: [], done: [], absences: [], ...d };
   } catch {
     return null;
   }
