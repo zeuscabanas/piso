@@ -77,6 +77,11 @@ export function House({ householdId, me, memberships, google, onSwitch, onAdd, o
     setTab(next.id);
   };
 
+  // Cada pestaña empieza arriba: no se hereda el scroll de la anterior
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
+
   if (!data) {
     return (
       <div className="center">
