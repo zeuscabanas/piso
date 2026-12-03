@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { api } from '../lib/api.js';
 import { absentBetween, absentOn, addDays, agenda, monthGrid, rangeLabel, REPEATS, repeatOf, todayIso } from '../lib/calendar.js';
 import { Sheet } from './Sheet.jsx';
-import { Avatar, AvatarStack } from './Avatar.jsx';
+import { AvatarStack } from './Avatar.jsx';
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 const noon = (iso) => new Date(`${iso}T12:00:00`);
@@ -56,31 +56,53 @@ export function Calendar({ data, me, byId, act, householdId }) {
       }),
     );
 
-  // Ausencias: se pintan en el color de cada persona
+  // Ausencias: se pintan en el color de cada persona. "Solo lo mío" deja solo las tuyas.
+  const absences = useMemo(
+    () => (mineOnly ? data.absences.filter((a) => a.member_id === me) : data.absences),
+    [data.absences, mineOnly, me],
+  );
+  // Las que coinciden en fechas se juntan en una sola fila
+  const grouped = (list) => {
+    const map = new Map();
+    for (const a of list) {
+      const key = `${a.starts_on}|${a.ends_on}`;
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(a);
+    }
+    return [...map.values()];
+  };
   const awayRows = (list) => (
     <ul className="list">
-      {list.map((a) => (
-        <li
-          key={a.id}
-          className="away-row"
-          onClick={() => a.member_id === me && setEditing({ absence: a })}
-          style={{ '--who': byId[a.member_id]?.color }}
-        >
-          <Avatar member={byId[a.member_id]} size={28} />
-          <div className="item-text">
-            <span className="item-name">
-              {a.member_id === me ? 'Tú no estás' : `${byId[a.member_id]?.name ?? '?'} no está`}
-            </span>
-            <span className="item-meta">{[rangeLabel(a), a.note].filter(Boolean).join(' · ')}</span>
-          </div>
-          {a.member_id === me && <span className="pill">Editar</span>}
-        </li>
-      ))}
+      {grouped(list).map((group) => {
+        const own = group.find((a) => a.member_id === me);
+        const ids = [...new Set(group.map((a) => a.member_id))];
+        const names = ids.map((id) => (id === me ? 'Tú' : (byId[id]?.name ?? '?')));
+        const who = names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}` : names[0];
+        const verb = ids.length > 1 ? (own ? 'no estáis' : 'no están') : own ? 'no estás' : 'no está';
+        const notes = [...new Set(group.map((a) => a.note).filter(Boolean))];
+        return (
+          <li
+            key={group[0].id}
+            className="away-row"
+            onClick={() => own && setEditing({ absence: own })}
+            style={{ '--who': ids.length === 1 ? byId[ids[0]]?.color : undefined }}
+          >
+            <AvatarStack ids={ids} byId={byId} size={28} />
+            <div className="item-text">
+              <span className="item-name">
+                {who} {verb}
+              </span>
+              <span className="item-meta">{[rangeLabel(group[0]), ...notes].join(' · ')}</span>
+            </div>
+            {own && <span className="pill">Editar</span>}
+          </li>
+        );
+      })}
     </ul>
   );
-  const awaySelected = absentOn(data.absences, selected);
-  const awaySoon = absentBetween(data.absences, today, addDays(today, 30));
-  const awayPeople = [...new Set(absentBetween(data.absences, grid[0], grid[grid.length - 1]).map((a) => a.member_id))];
+  const awaySelected = absentOn(absences, selected);
+  const awaySoon = absentBetween(absences, today, addDays(today, 30));
+  const awayPeople = [...new Set(absentBetween(absences, grid[0], grid[grid.length - 1]).map((a) => a.member_id))];
 
   const monthName = new Date(Date.UTC(month.y, month.m, 15)).toLocaleDateString('es-ES', {
     month: 'long',
@@ -145,7 +167,7 @@ export function Calendar({ data, me, byId, act, householdId }) {
                   key={iso}
                   className={cls}
                   onClick={() => setSelected(iso)}
-                  aria-label={`${dayTitle(iso)}, ${list.length} cosas, ${absentOn(data.absences, iso).length} fuera`}
+                  aria-label={`${dayTitle(iso)}, ${list.length} cosas, ${absentOn(absences, iso).length} fuera`}
                   aria-pressed={iso === selected}
                 >
                   <span>{Number(iso.slice(8))}</span>
@@ -155,7 +177,7 @@ export function Calendar({ data, me, byId, act, householdId }) {
                     ))}
                   </span>
                   <span className="away-bars">
-                    {[...new Set(absentOn(data.absences, iso).map((a) => a.member_id))].slice(0, 5).map((id) => (
+                    {[...new Set(absentOn(absences, iso).map((a) => a.member_id))].slice(0, 5).map((id) => (
                       <i key={id} style={{ background: byId[id]?.color }} />
                     ))}
                   </span>
@@ -184,17 +206,9 @@ export function Calendar({ data, me, byId, act, householdId }) {
         </>
       )}
 
-      {view === 'agenda' && awaySoon.length > 0 && (
-        <div className="stack-tight">
-          <div className="section-head">
-            <h2>Fuera del piso</h2>
-          </div>
-          {awayRows(awaySoon)}
-        </div>
-      )}
       {view === 'agenda' &&
         (items.length === 0 ? (
-          <p className="empty">Nada en los próximos 30 días.</p>
+          awaySoon.length === 0 && <p className="empty">Nada en los próximos 30 días.</p>
         ) : (
           Object.keys(byDay)
             .sort()
@@ -207,6 +221,15 @@ export function Calendar({ data, me, byId, act, householdId }) {
               </div>
             ))
         ))}
+
+      {view === 'agenda' && awaySoon.length > 0 && (
+        <div className="stack-tight">
+          <div className="section-head">
+            <h2>Fuera del piso</h2>
+          </div>
+          {awayRows(awaySoon)}
+        </div>
+      )}
 
       <button className="fab" onClick={() => setEditing({ date: view === 'mes' ? selected : today })}>
         + Apuntar

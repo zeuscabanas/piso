@@ -3,6 +3,17 @@
 // una entrada. La app enseña estas notas a todos tras actualizarse.
 export const CHANGELOG = [
   {
+    version: '1.4.0',
+    date: '2026-12-03',
+    changes: [
+      'La app se actualiza sola al abrirla, sin tener que pulsar nada.',
+      'Ajustes propios al tocar tu icono: tu nombre, apariencia clara u oscura, versión y descarga de la app.',
+      'Inicio en cajas separadas, con compra y saldo una debajo de otra.',
+      'Calendario: "Solo lo mío" también filtra las ausencias; las que coinciden en fechas se agrupan y van al final de Próximos.',
+      'Compra: escribe varias cosas separadas por comas y se apuntan todas.',
+    ],
+  },
+  {
     version: '1.3.1',
     date: '2026-12-03',
     changes: ['Inicio más claro: primero compra y saldo, y después el calendario seguido (hoy y lo próximo).'],

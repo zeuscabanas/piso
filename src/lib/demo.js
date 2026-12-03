@@ -68,7 +68,7 @@ export function createDemoApi() {
     { id: uid(), household_id: h, member_id: ana, starts_on: today(-3), ends_on: today(-8), note: 'Puente' },
     { id: uid(), household_id: h, member_id: luis, starts_on: today(-6), ends_on: today(-6), note: null },
     { id: uid(), household_id: h, member_id: cesar, starts_on: today(-21), ends_on: today(-33), note: 'Navidad' },
-    { id: uid(), household_id: h, member_id: ana, starts_on: today(-22), ends_on: today(-30), note: null },
+    { id: uid(), household_id: h, member_id: ana, starts_on: today(-21), ends_on: today(-33), note: null },
   );
 
   const sortExpenses = () =>
@@ -86,6 +86,7 @@ export function createDemoApi() {
     preview: async () => ({ household_id: h, name: db.household.name, members: db.members }),
     join: async () => ({ household_id: h, member_id: cesar }),
     leave: async () => {},
+    renameMe: async (_h, name) => { db.members.find((m) => m.id === cesar).name = name; changed(); },
     rotateCode: async () => { db.household.join_code = 'NUEV2345'; changed(); },
     renameHousehold: async (_h, name) => { db.household.name = name; changed(); },
     setMemberActive: async (id, active) => {

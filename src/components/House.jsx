@@ -7,6 +7,7 @@ import { Expenses } from './Expenses.jsx';
 import { Calendar } from './Calendar.jsx';
 import { Activity, describe } from './Activity.jsx';
 import { Settings } from './Settings.jsx';
+import { Ajustes } from './Ajustes.jsx';
 import { WhatsNew } from './Updates.jsx';
 
 const TABS = [
@@ -66,7 +67,7 @@ export function House({ householdId, me, memberships, google, onSwitch, onAdd, o
   return (
     <div className="app">
       <header className="topbar">
-        <h1>{tab === 'inicio' ? data.household.name : (TABS.find((t) => t.id === tab)?.label ?? 'Novedades')}</h1>
+        <h1>{tab === 'inicio' ? data.household.name : (TABS.find((t) => t.id === tab)?.label ?? (tab === 'ajustes' ? 'Ajustes' : 'Novedades'))}</h1>
         <button
           className={`bell ${tab === 'actividad' ? 'on' : ''}`}
           onClick={() => setTab(tab === 'actividad' ? 'inicio' : 'actividad')}
@@ -77,7 +78,7 @@ export function House({ householdId, me, memberships, google, onSwitch, onAdd, o
           </svg>
           {unread > 0 && <b className="badge">{unread > 9 ? '9+' : unread}</b>}
         </button>
-        <button className="me" onClick={() => setTab('piso')} aria-label="Mi piso">
+        <button className="me" onClick={() => setTab(tab === 'ajustes' ? 'inicio' : 'ajustes')} aria-label="Tus ajustes">
           <Avatar member={byId[me]} size={34} you />
         </button>
       </header>
@@ -89,8 +90,9 @@ export function House({ householdId, me, memberships, google, onSwitch, onAdd, o
         {tab === 'gastos' && <Expenses {...ctx} />}
         {tab === 'calendario' && <Calendar {...ctx} />}
         {tab === 'actividad' && <Activity {...ctx} seen={seen} />}
+        {tab === 'ajustes' && <Ajustes {...ctx} google={google} />}
         {tab === 'piso' && (
-          <Settings {...ctx} memberships={memberships} google={google} onSwitch={onSwitch} onAdd={onAdd} onLeft={onLeft} />
+          <Settings {...ctx} memberships={memberships} onSwitch={onSwitch} onAdd={onAdd} onLeft={onLeft} />
         )}
       </main>
 

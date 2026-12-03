@@ -74,10 +74,13 @@ export function VersionCard() {
   const [open, setOpen] = useState(false);
   return (
     <div className="card">
+      <div className="section-head">
+        <h2>Versión</h2>
+      </div>
       <div className="card-row">
         <div className="item-text">
           <span className="item-name">Versión {APP_VERSION}</span>
-          <span className="item-meta">{needRefresh ? 'Hay una versión nueva' : 'La app se actualiza sola'}</span>
+          <span className="item-meta">{needRefresh ? 'Hay una versión nueva' : 'Se actualiza sola al abrir la app'}</span>
         </div>
         {needRefresh ? (
           <button className="btn small primary" onClick={apply}>

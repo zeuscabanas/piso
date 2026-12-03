@@ -9,23 +9,22 @@ export function Shopping({ data, me, byId, act, householdId }) {
     .filter((i) => i.done)
     .sort((a, b) => (b.done_at ?? '').localeCompare(a.done_at ?? ''));
 
-  // "Leche, 2 bricks" -> nombre "Leche", nota "2 bricks"
+  // "Leche, pan, huevos" apunta tres cosas de una vez
   const add = (e) => {
     e.preventDefault();
-    const raw = text.trim();
-    if (!raw) return;
-    const [first, ...rest] = raw.split(',');
-    const name = first.trim().slice(0, 80);
-    const note = rest.join(',').trim().slice(0, 120);
-    if (!name) return;
+    const names = [...new Set(text.split(',').map((t) => t.trim().slice(0, 80)).filter(Boolean))].slice(0, 20);
+    if (!names.length) return;
     setText('');
-    const temp = {
-      id: `tmp-${Date.now()}`, name, note: note || null, done: false, added_by: me,
-      created_at: new Date().toISOString(),
-    };
+    const now = Date.now();
+    const temps = names.map((name, i) => ({
+      id: `tmp-${now}-${i}`, name, note: null, done: false, added_by: me,
+      created_at: new Date(now + i).toISOString(),
+    }));
     act(
-      () => api.addItem(householdId, name, note, me),
-      (d) => ({ ...d, items: [...d.items, temp] }),
+      async () => {
+        for (const name of names) await api.addItem(householdId, name, null, me);
+      },
+      (d) => ({ ...d, items: [...d.items, ...temps] }),
     );
   };
 
@@ -58,7 +57,7 @@ export function Shopping({ data, me, byId, act, householdId }) {
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Añadir… (p. ej. Leche, 2 bricks)"
+          placeholder="Leche, pan, huevos…"
           maxLength={200}
           enterKeyHint="done"
           aria-label="Añadir a la lista"

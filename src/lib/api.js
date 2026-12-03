@@ -147,6 +147,7 @@ function createSupabaseApi() {
     join: (code, memberId, name) =>
       rpc('join_household', { p_code: code, p_member_id: memberId ?? null, p_name: name ?? null }),
     leave: (h) => rpc('leave_household', { p_household: h }),
+    renameMe: (h, name) => rpc('rename_me', { p_household: h, p_name: name }),
     rotateCode: (h) => rpc('rotate_join_code', { p_household: h }),
     renameHousehold: (h, name) => rpc('rename_household', { p_household: h, p_name: name }),
     setMemberActive: (id, active) => rpc('set_member_active', { p_member: id, p_active: active }),

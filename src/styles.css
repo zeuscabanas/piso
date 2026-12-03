@@ -17,7 +17,7 @@
   color-scheme: dark;
 }
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme='dark']) {
     --bg: #f6f2e9;
     --surface: #fffdf8;
     --surface-2: #efe9db;
@@ -30,6 +30,19 @@
     --neg: #b3402e;
     color-scheme: light;
   }
+}
+:root[data-theme='light'] {
+  --bg: #f6f2e9;
+  --surface: #fffdf8;
+  --surface-2: #efe9db;
+  --line: #ddd5c3;
+  --text: #1f1c15;
+  --muted: #6f6858;
+  --accent: #8f6a12;
+  --on-accent: #fffdf8;
+  --pos: #2c7a3b;
+  --neg: #b3402e;
+  color-scheme: light;
 }
 
 * { box-sizing: border-box; }
@@ -366,3 +379,21 @@ h1, .topbar h1, .hello h2 { font-weight: 700; letter-spacing: -0.02em; }
 
 /* inicio: Hoy y Lo próximo forman un solo bloque de calendario */
 .home .w-today + .w-next { margin-top: -6px; }
+
+/* ---------- inicio en cajas, una debajo de otra ---------- */
+.home { gap: 14px; }
+.home .widget {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; gap: 8px;
+}
+.widget-pair { display: grid; grid-template-columns: 1fr; gap: 14px; border: 0; }
+.widget-pair .widget, .widget-pair .widget + .widget { padding: 16px; border-left: 1px solid var(--line); }
+.home .w-today + .w-next { margin-top: 0; }
+.home .w-shop, .home .w-money { grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+.home .w-shop header, .home .w-money header { grid-column: 1; }
+.home .w-shop .big, .home .w-money .big { grid-column: 2; grid-row: 1 / span 2; }
+.home .w-shop .widget-sub, .home .w-money .widget-sub { grid-column: 1; }
+
+/* ---------- tarjetas: títulos sin aire de más ---------- */
+.card .section-head { margin-top: 0; min-height: 0; }
+.card { gap: 12px; }
