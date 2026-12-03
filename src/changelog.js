@@ -3,6 +3,14 @@
 // una entrada. La app enseña estas notas a todos tras actualizarse.
 export const CHANGELOG = [
   {
+    version: '1.5.1',
+    date: '2026-12-03',
+    changes: [
+      'Inicio: hoy y lo próximo van en una sola caja de Calendario; tócala para abrirlo.',
+      'Al cambiar de pestaña, la pantalla empieza siempre arriba.',
+    ],
+  },
+  {
     version: '1.5.0',
     date: '2026-12-03',
     changes: [

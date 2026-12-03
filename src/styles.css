@@ -411,3 +411,8 @@ main.from-left { animation: from-left 0.18s ease-out; }
 @media (prefers-reduced-motion: reduce) { main.from-right, main.from-left { animation: none; } }
 
 a.btn { color: var(--text); }
+
+/* inicio: calendario en una sola caja */
+.home .w-cal { cursor: pointer; }
+.home .w-cal h4 { margin: 8px 0 0; font-size: 0.95rem; font-weight: 700; }
+.home .w-cal header + h4 { margin-top: 2px; }

@@ -101,15 +101,13 @@ export function Home({ data, me, byId, act, householdId, go }) {
         </article>
       </div>
 
-      <article className="widget w-today">
+      {/* Un solo bloque de calendario: lo de hoy y lo que viene. Tocarlo abre el calendario. */}
+      <article className="widget w-cal" onClick={() => go('calendario')}>
         <header>
-          <h3>
-            Hoy
-          </h3>
-          <button className="link" onClick={() => go('calendario')}>
-            Calendario
-          </button>
+          <h3>Calendario</h3>
         </header>
+
+        <h4>Hoy</h4>
         {todayMine.length + todayOthers.length === 0 ? (
           <p className="widget-empty">Nada para hoy.</p>
         ) : (
@@ -122,7 +120,10 @@ export function Home({ data, me, byId, act, householdId, go }) {
                     role="checkbox"
                     aria-checked={it.done}
                     aria-label={`${it.done ? 'Desmarcar' : 'Marcar como hecha'}: ${it.ev.title}`}
-                    onClick={() => toggle(it)}
+                    onClick={(e) => {
+                      e.stopPropagation(); // marcar la tarea no abre el calendario
+                      toggle(it);
+                    }}
                   >
                     {it.done && '✓'}
                   </button>
@@ -138,28 +139,22 @@ export function Home({ data, me, byId, act, householdId, go }) {
             ))}
           </ul>
         )}
-      </article>
 
-      {next.length > 0 && (
-      <article className="widget w-next">
-        <header>
-          <h3>
-            Lo próximo
-          </h3>
-        </header>
-        {(
-          <ul className="mini-list">
-            {next.map((it) => (
-              <li key={`${it.ev.id}-${it.date}`} onClick={() => go('calendario')}>
-                <span className="date-chip">{it.date === addDays(today, 1) ? 'mañana' : shortDay(it.date)}</span>
-                <span className="grow item-name">{it.ev.title}</span>
-                {it.who.length ? <AvatarStack ids={it.who} byId={byId} /> : <span className="pill">Todos</span>}
-              </li>
-            ))}
-          </ul>
+        {next.length > 0 && (
+          <>
+            <h4>Lo próximo</h4>
+            <ul className="mini-list">
+              {next.map((it) => (
+                <li key={`${it.ev.id}-${it.date}`}>
+                  <span className="date-chip">{it.date === addDays(today, 1) ? 'mañana' : shortDay(it.date)}</span>
+                  <span className="grow item-name">{it.ev.title}</span>
+                  {it.who.length ? <AvatarStack ids={it.who} byId={byId} /> : <span className="pill">Todos</span>}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </article>
-      )}
     </section>
   );
 }
