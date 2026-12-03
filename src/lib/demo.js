@@ -24,6 +24,7 @@ export function createDemoApi() {
     done: [],
     absences: [],
   };
+  const demoAvatars = {};
   const listeners = new Set();
   const changed = () => listeners.forEach((cb) => setTimeout(cb, 0));
   const log = (member_id, kind, data) =>
@@ -86,6 +87,13 @@ export function createDemoApi() {
     preview: async () => ({ household_id: h, name: db.household.name, members: db.members }),
     join: async () => ({ household_id: h, member_id: cesar }),
     leave: async () => {},
+    setMyAvatar: async (_h, data) => {
+      const m = db.members.find((x) => x.id === cesar);
+      m.avatar_at = data ? now() : null;
+      demoAvatars[cesar] = data;
+      changed();
+    },
+    loadAvatars: async (ids) => ids.filter((id) => demoAvatars[id]).map((id) => ({ member_id: id, data: demoAvatars[id] })),
     renameMe: async (_h, name) => { db.members.find((m) => m.id === cesar).name = name; changed(); },
     rotateCode: async () => { db.household.join_code = 'NUEV2345'; changed(); },
     renameHousehold: async (_h, name) => { db.household.name = name; changed(); },

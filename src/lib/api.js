@@ -147,6 +147,11 @@ function createSupabaseApi() {
     join: (code, memberId, name) =>
       rpc('join_household', { p_code: code, p_member_id: memberId ?? null, p_name: name ?? null }),
     leave: (h) => rpc('leave_household', { p_household: h }),
+    setMyAvatar: (h, data) => rpc('set_my_avatar', { p_household: h, p_data: data }),
+    async loadAvatars(ids) {
+      if (!ids.length) return [];
+      return ok(await sb.from('member_avatars').select('member_id, data').in('member_id', ids));
+    },
     renameMe: (h, name) => rpc('rename_me', { p_household: h, p_name: name }),
     rotateCode: (h) => rpc('rotate_join_code', { p_household: h }),
     renameHousehold: (h, name) => rpc('rename_household', { p_household: h, p_name: name }),

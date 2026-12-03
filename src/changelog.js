@@ -3,6 +3,15 @@
 // una entrada. La app enseña estas notas a todos tras actualizarse.
 export const CHANGELOG = [
   {
+    version: '1.5.0',
+    date: '2026-12-03',
+    changes: [
+      'Desliza el dedo a los lados para pasar de una pestaña a otra.',
+      'Fotos de perfil: añade la tuya en Ajustes (toca tu icono). Solo la ven tus compañeros de piso.',
+      'Ajustes: instalación para Android y para iPhone en secciones separadas.',
+    ],
+  },
+  {
     version: '1.4.2',
     date: '2026-12-03',
     changes: ['Ajustes: en la web desaparece el botón de buscar actualizaciones, porque ya se actualiza sola.'],

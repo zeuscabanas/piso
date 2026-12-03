@@ -13,6 +13,29 @@ function readCache(h) {
   }
 }
 
+// Fotos de perfil: copia local por piso; solo se piden las que han cambiado.
+async function withAvatars(h, members) {
+  const key = `piso-avatars-${h}`;
+  let cache = {};
+  try {
+    cache = JSON.parse(localStorage.getItem(key)) ?? {};
+  } catch {}
+  const wanted = members.filter((m) => m.avatar_at && cache[m.id]?.at !== m.avatar_at);
+  if (wanted.length) {
+    try {
+      const rows = await api.loadAvatars(wanted.map((m) => m.id));
+      for (const r of rows) cache[r.member_id] = { at: members.find((m) => m.id === r.member_id).avatar_at, data: r.data };
+    } catch {}
+  }
+  for (const id of Object.keys(cache)) {
+    if (!members.find((m) => m.id === id)?.avatar_at) delete cache[id];
+  }
+  try {
+    localStorage.setItem(key, JSON.stringify(cache));
+  } catch {}
+  return members.map((m) => ({ ...m, avatar: (m.avatar_at && cache[m.id]?.data) || null }));
+}
+
 // Carga los datos del piso, los mantiene sincronizados en tiempo real y
 // guarda una copia local para que la lista se vea aunque no haya cobertura.
 export function useHouse(h, me, { onToast, onLost }) {
@@ -28,6 +51,7 @@ export function useHouse(h, me, { onToast, onLost }) {
     try {
       const fresh = await api.load(h);
       if (!fresh.household) return cb.current.onLost?.();
+      fresh.members = await withAvatars(h, fresh.members);
       const top = fresh.activity[0]?.id ?? 0;
       if (lastActivity.current !== null) {
         const news = fresh.activity.filter((a) => a.id > lastActivity.current && a.member_id !== me);

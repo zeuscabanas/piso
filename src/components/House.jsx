@@ -54,6 +54,29 @@ export function House({ householdId, me, memberships, google, onSwitch, onAdd, o
     }
   }, [tab, topActivity, seen, seenKey]);
 
+  // Deslizar el dedo a los lados cambia de pestaña
+  const touch = useRef(null);
+  const [slide, setSlide] = useState('');
+  const onTouchStart = (e) => {
+    const t = e.touches[0];
+    const blocked = e.target.closest('.sheet-backdrop, input, select, textarea');
+    touch.current = blocked || e.touches.length > 1 ? null : { x: t.clientX, y: t.clientY, at: Date.now() };
+  };
+  const onTouchEnd = (e) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - start.at > 700) return;
+    const i = TABS.findIndex((x) => x.id === tab);
+    const next = TABS[i + (dx < 0 ? 1 : -1)];
+    if (i < 0 || !next) return;
+    setSlide(dx < 0 ? 'from-right' : 'from-left');
+    setTab(next.id);
+  };
+
   if (!data) {
     return (
       <div className="center">
@@ -84,7 +107,7 @@ export function House({ householdId, me, memberships, google, onSwitch, onAdd, o
       </header>
       {offline && <div className="offline">Sin conexión · viendo la última copia</div>}
 
-      <main>
+      <main key={tab} className={slide} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {tab === 'inicio' && <Home {...ctx} go={setTab} />}
         {tab === 'compra' && <Shopping {...ctx} />}
         {tab === 'gastos' && <Expenses {...ctx} />}
@@ -100,7 +123,14 @@ export function House({ householdId, me, memberships, google, onSwitch, onAdd, o
 
       <nav className="tabs">
         {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
+          <button
+            key={t.id}
+            className={tab === t.id ? 'on' : ''}
+            onClick={() => {
+              setSlide('');
+              setTab(t.id);
+            }}
+          >
             <span className="tab-icon">
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d={t.icon} />

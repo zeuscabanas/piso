@@ -3,6 +3,19 @@ export const COLORS = ['#e0a83a', '#5fb49c', '#e07a5f', '#7b9fe0', '#c58bd6', '#
 
 export function Avatar({ member, size = 28, you }) {
   if (!member) return null;
+  if (member.avatar) {
+    return (
+      <img
+        className="avatar"
+        src={member.avatar}
+        alt={you ? `${member.name} (tú)` : member.name}
+        title={member.name}
+        width={size}
+        height={size}
+        style={{ width: size, height: size, boxShadow: `0 0 0 2px ${member.color ?? COLORS[0]}` }}
+      />
+    );
+  }
   return (
     <span
       className="avatar"
