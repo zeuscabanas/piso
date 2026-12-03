@@ -3,6 +3,8 @@ import { CHANGELOG } from '../changelog.js';
 import { APP_VERSION, markVersionSeen, seenVersion, useApkUpdate, useAppUpdate } from '../lib/updates.js';
 import { Sheet } from './Sheet.jsx';
 
+const isNative = Boolean(window.Capacitor?.isNativePlatform?.());
+
 // Aviso fijo arriba cuando hay una versión nueva lista para instalar.
 export function UpdateBanner() {
   const { needRefresh, apply } = useAppUpdate();
@@ -87,9 +89,12 @@ export function VersionCard() {
             Actualizar
           </button>
         ) : (
-          <button className="btn small" onClick={check} disabled={checking}>
-            {checking ? 'Buscando…' : 'Buscar'}
-          </button>
+          // En la web la app ya se actualiza sola; el botón solo queda en la app Android
+          isNative && (
+            <button className="btn small" onClick={check} disabled={checking}>
+              {checking ? 'Buscando…' : 'Buscar'}
+            </button>
+          )
         )}
       </div>
       <button className="btn ghost small" onClick={() => setOpen(true)}>

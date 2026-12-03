@@ -3,6 +3,11 @@
 // una entrada. La app enseña estas notas a todos tras actualizarse.
 export const CHANGELOG = [
   {
+    version: '1.4.2',
+    date: '2026-12-03',
+    changes: ['Ajustes: en la web desaparece el botón de buscar actualizaciones, porque ya se actualiza sola.'],
+  },
+  {
     version: '1.4.1',
     date: '2026-12-03',
     changes: ['Pestaña Piso: "Se ha ido" se ve como un botón, y en tu fila tienes "Me voy".'],
