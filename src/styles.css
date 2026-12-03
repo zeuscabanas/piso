@@ -409,3 +409,5 @@ main.from-left { animation: from-left 0.18s ease-out; }
 @keyframes from-right { from { transform: translateX(28px); opacity: 0; } }
 @keyframes from-left { from { transform: translateX(-28px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { main.from-right, main.from-left { animation: none; } }
+
+a.btn { color: var(--text); }
