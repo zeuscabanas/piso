@@ -3,6 +3,11 @@
 // una entrada. La app enseña estas notas a todos tras actualizarse.
 export const CHANGELOG = [
   {
+    version: '1.3.1',
+    date: '2026-12-03',
+    changes: ['Inicio más claro: primero compra y saldo, y después el calendario seguido (hoy y lo próximo).'],
+  },
+  {
     version: '1.3.0',
     date: '2026-12-01',
     changes: [

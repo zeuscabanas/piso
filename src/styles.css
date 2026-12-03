@@ -363,3 +363,6 @@ h1, .topbar h1, .hello h2 { font-weight: 700; letter-spacing: -0.02em; }
 .list > li.away-row { border-left: 4px solid var(--who, var(--line)); min-height: 56px; }
 .away-today { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 0.9rem; cursor: pointer; }
 .segmented button { padding: 0 8px; }
+
+/* inicio: Hoy y Lo próximo forman un solo bloque de calendario */
+.home .w-today + .w-next { margin-top: -6px; }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { api } from '../lib/api.js';
 import { absentOn, addDays, agenda, todayIso } from '../lib/calendar.js';
 import { computeBalances, formatMoney, settleUp } from '../lib/money.js';
@@ -14,7 +14,6 @@ const shortDay = (iso) =>
 // Pantalla de inicio: un vistazo a todo el piso en tarjetas ("widgets").
 export function Home({ data, me, byId, act, householdId, go }) {
   const today = todayIso();
-  const [text, setText] = useState('');
 
   const pending = data.items.filter((i) => !i.done);
   const balances = useMemo(() => computeBalances(data.members, data.expenses), [data]);
@@ -29,16 +28,6 @@ export function Home({ data, me, byId, act, householdId, go }) {
   const left = todayMine.filter((it) => it.ev.kind === 'task' && !it.done).length;
 
   const awayToday = [...new Set(absentOn(data.absences, today).map((a) => a.member_id))].filter((id) => id !== me);
-
-  const add = (e) => {
-    e.preventDefault();
-    const [first, ...rest] = text.trim().split(',');
-    const name = first.trim().slice(0, 80);
-    const note = rest.join(',').trim().slice(0, 120);
-    if (!name) return;
-    setText('');
-    act(() => api.addItem(householdId, name, note, me));
-  };
 
   const toggle = (it) =>
     act(
@@ -71,45 +60,6 @@ export function Home({ data, me, byId, act, householdId, go }) {
           </p>
         )}
       </div>
-
-      {todayMine.length + todayOthers.length > 0 && (
-      <article className="widget w-today">
-        <header>
-          <h3>
-            Hoy
-          </h3>
-          <button className="link" onClick={() => go('calendario')}>
-            Calendario
-          </button>
-        </header>
-        {(
-          <ul className="mini-list">
-            {[...todayMine, ...todayOthers].map((it) => (
-              <li key={it.ev.id} className={it.done ? 'is-done' : ''}>
-                {it.ev.kind === 'task' ? (
-                  <button
-                    className="check"
-                    role="checkbox"
-                    aria-checked={it.done}
-                    aria-label={`${it.done ? 'Desmarcar' : 'Marcar como hecha'}: ${it.ev.title}`}
-                    onClick={() => toggle(it)}
-                  >
-                    {it.done && '✓'}
-                  </button>
-                ) : (
-                  <span className="event-mark" aria-hidden="true" />
-                )}
-                <span className="grow item-name">
-                  {it.ev.title}
-                  {it.ev.start_time && <span className="item-meta"> · {it.ev.start_time.slice(0, 5)}</span>}
-                </span>
-                {it.who.length ? <AvatarStack ids={it.who} byId={byId} /> : <span className="pill">Todos</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-      </article>
-      )}
 
       <div className="widget-pair">
         <article className="widget w-shop" onClick={() => go('compra')}>
@@ -151,19 +101,44 @@ export function Home({ data, me, byId, act, householdId, go }) {
         </article>
       </div>
 
-      <form className="quick-add" onSubmit={add}>
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="¿Falta algo? Apúntalo aquí"
-          maxLength={200}
-          enterKeyHint="done"
-          aria-label="Añadir a la lista de la compra"
-        />
-        <button className="btn primary" aria-label="Añadir a la compra">
-          +
-        </button>
-      </form>
+      <article className="widget w-today">
+        <header>
+          <h3>
+            Hoy
+          </h3>
+          <button className="link" onClick={() => go('calendario')}>
+            Calendario
+          </button>
+        </header>
+        {todayMine.length + todayOthers.length === 0 ? (
+          <p className="widget-empty">Nada para hoy.</p>
+        ) : (
+          <ul className="mini-list">
+            {[...todayMine, ...todayOthers].map((it) => (
+              <li key={it.ev.id} className={it.done ? 'is-done' : ''}>
+                {it.ev.kind === 'task' ? (
+                  <button
+                    className="check"
+                    role="checkbox"
+                    aria-checked={it.done}
+                    aria-label={`${it.done ? 'Desmarcar' : 'Marcar como hecha'}: ${it.ev.title}`}
+                    onClick={() => toggle(it)}
+                  >
+                    {it.done && '✓'}
+                  </button>
+                ) : (
+                  <span className="event-mark" aria-hidden="true" />
+                )}
+                <span className="grow item-name">
+                  {it.ev.title}
+                  {it.ev.start_time && <span className="item-meta"> · {it.ev.start_time.slice(0, 5)}</span>}
+                </span>
+                {it.who.length ? <AvatarStack ids={it.who} byId={byId} /> : <span className="pill">Todos</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </article>
 
       {next.length > 0 && (
       <article className="widget w-next">
