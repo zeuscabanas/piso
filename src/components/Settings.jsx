@@ -68,9 +68,13 @@ export function Settings({ data, me, byId, act, householdId, memberships, onSwit
                 {m.id === me && <span className="you"> (tú)</span>}
                 {!m.active && ' · ya no vive aquí'}
               </span>
-              {m.id !== me && (
+              {m.id === me ? (
+                <button className="btn small" onClick={leave}>
+                  Me voy
+                </button>
+              ) : (
                 <button
-                  className="btn ghost small"
+                  className="btn small"
                   onClick={() => {
                     if (m.active && !confirm(`¿Marcar que ${m.name} ya no vive en el piso? Sus dispositivos perderán el acceso y sus gastos se conservan. Después conviene cambiar el código del piso.`)) return;
                     act(() => api.setMemberActive(m.id, !m.active));

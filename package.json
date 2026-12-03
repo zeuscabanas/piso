@@ -1,7 +1,7 @@
 {
   "name": "piso",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.4.1",
   "apk": {
     "code": 2
   },
