@@ -12,7 +12,7 @@ export function Avatar({ member, size = 28, you }) {
         title={member.name}
         width={size}
         height={size}
-        style={{ width: size, height: size, boxShadow: `0 0 0 2px ${member.color ?? COLORS[0]}` }}
+        style={{ width: size, height: size, border: `2px solid ${member.color ?? COLORS[0]}` }}
       />
     );
   }

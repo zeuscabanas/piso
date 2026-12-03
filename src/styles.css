@@ -416,3 +416,5 @@ a.btn { color: var(--text); }
 .home .w-cal { cursor: pointer; }
 .home .w-cal h4 { margin: 8px 0 0; font-size: 0.95rem; font-weight: 700; }
 .home .w-cal header + h4 { margin-top: 2px; }
+
+img.avatar { box-sizing: border-box; background: var(--surface-2); }
